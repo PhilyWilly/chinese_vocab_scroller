@@ -17,7 +17,7 @@ class MapData {
     final File dataset = await datasetFile('data/train.parquet');
     final Map<String, Map<String, dynamic>> data = await compute(
       _parseParquet,
-      await dataset.readAsBytes(),
+      dataset.path,
     );
     idMap.addAll(data);
   }
@@ -34,9 +34,8 @@ class MapData {
   }
 }
 
-Future<Map<String, Map<String, dynamic>>> _parseParquet(Uint8List bytes) async {
-  final ParquetReader reader = ParquetReader.fromBytes(bytes);
-  final ParquetTable table = await reader.readTable();
+Future<Map<String, Map<String, dynamic>>> _parseParquet(String path) async {
+  final ParquetTable table = await _readParquetFile(path);
   final Map<String, Map<String, dynamic>> data = {};
   for (int i = 0; i < table.numRows; i++) {
     final row = table.row(i);
@@ -44,4 +43,15 @@ Future<Map<String, Map<String, dynamic>>> _parseParquet(Uint8List bytes) async {
     data[id] = row.toMap();
   }
   return data;
+}
+
+Future<ParquetReader> _openParquetFile(String path) async {
+  final File file = File(path);
+  final bytes = await file.readAsBytes();
+  return ParquetReader.fromBytes(bytes);
+}
+
+Future<ParquetTable> _readParquetFile(String path) async {
+  final reader = await _openParquetFile(path);
+  return await reader.readTable();
 }
