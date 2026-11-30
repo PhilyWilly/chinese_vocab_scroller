@@ -1,25 +1,27 @@
 import 'package:chinese_vocab_scroller/data/map_data.dart';
 import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 
 class VocabTileData {
   final String id;
-  final int hskLevel;
-  final String topic;
-  final String sentenceType;
-  final String chinese;
-  final String traditional;
-  final String pinyin;
-  final String pinyinNumbered;
-  final Map<String, String> translation;
-  final List<Map> tokens;
-  final List grammarPoints;
+  final int hskLevel; // 1-6 + 7-9, 0 for non-HSK
+  final String topic; // e.g., "greetings", "food", etc.
+  final String sentenceType; // e.g., "statement", "question", etc.
+  final String chinese; // Simplified Chinese
+  final String traditional; // Traditional Chinese
+  final String pinyin; // Pinyin with tone marks
+  final String pinyinNumbered; // Pinyin with numbers for tones
+  final Map<String, String> translation; // e.g., {"en": "Hello", "es": "Hola"} app is on english. En is almost always present. Don't translate in other languages.
+  final List<Map> tokens; // List of tokens, each token is a map with keys "word", "pinyin", "gloss_en". Each token of the sentence is present in order.
+  final List grammarPoints; // List of grammar points. Can be empty. Example: ["您 (polite you)"]
   final List<String> grammarTags;
-  final Map audio;
-  final int examVocabLevel2025;
-  final String? audioNormal;
-  final String? audioSlow;
+  final Map audio; // Map of audio files, e.g., {"normal": "path/to/audio_normal.mp3", "slow": "path/to/audio_slow.mp3"}
+  final int examVocabLevel2025; // nullable vocabulary-only estimate under the 2025 exam syllabus; 7 means the combined 7–9 band, not an official sentence grade. Grammar and senses/POS are not assessed.
+  final String? audioNormal; // Path to normal speed audio file
+  final String? audioSlow; // Path to slow speed audio file
 
   VocabTileData({
     required this.id,
@@ -102,14 +104,180 @@ class VocabTile extends StatelessWidget {
           final VocabTileData data = asyncSnapshot.data!;
           print('Dataset for id $id: ${data.hskLevel}');
           _playAudio(data.audioNormal);
-          return Center(
-            child: Text(
-              '${data.chinese} (${data.pinyin}) - ${data.translation['en']} [HSK Level: ${data.hskLevel}]',
+          return Padding(
+            padding: const EdgeInsets.all(8.0)
+                .add(const EdgeInsets.only(bottom: 128.0)),
+            child: _VocabTileWidget(
+              data: data,
+              onPlayNormal: () => _playAudio(data.audioNormal),
+              onPlaySlow: () => _playAudio(data.audioSlow),
             ),
           );
         }
         return const Placeholder();
       },
+    );
+  }
+}
+
+class _VocabTileWidget extends StatelessWidget {
+  const _VocabTileWidget({
+    required this.data,
+    required this.onPlayNormal,
+    required this.onPlaySlow,
+  });
+
+  final VocabTileData data;
+  final VoidCallback onPlayNormal;
+  final VoidCallback onPlaySlow;
+
+  @override
+  Widget build(BuildContext context) {
+    return FCard(
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Row(
+              spacing: 4.0,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FButton.icon(
+                  onPress: onPlayNormal,
+                  size: FButtonSizeVariant.sm,
+                  child: const Icon(FLucideIcons.volume2),
+                ),
+
+                const Spacer(),
+                FBadge(
+                  variant: FBadgeVariant.secondary,
+                  child: Text('HSK: ${data.hskLevel}'),
+                ),
+              ],
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('Topic: ${data.topic}'),
+                  Text('Chinese: ${data.chinese}'),
+                  Text('Pinyin: ${data.pinyin}'),
+                  Text('Translation: ${data.translation['en']}'),
+                  _ChineseSentenceWidget(data: data.tokens),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ChineseSentenceWidget extends StatefulWidget {
+  const _ChineseSentenceWidget({super.key, required this.data});
+
+  final List<Map<dynamic, dynamic>> data;
+
+  @override
+  State<_ChineseSentenceWidget> createState() => _ChineseSentenceWidgetState();
+}
+
+class _ChineseSentenceWidgetState extends State<_ChineseSentenceWidget> {
+  int? openedTokenIndex;
+  final List<OverlayPortalController> _controllers = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _controllers.addAll(
+      List.generate(widget.data.length, (_) => OverlayPortalController()),
+    );
+  }
+
+  // This can be set to the index of the token that should have its portal open.
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      children: [
+        for (int i = 0; i < widget.data.length; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2.0),
+            child: _ChineseWordWidget(
+              token: widget.data[i],
+              onTab: (OverlayPortalController controller) {
+                setState(() {
+                  _controllers[i] = controller; // In Germany we call this Pfusch. Please don't tell anyone!
+                  if (openedTokenIndex != null && openedTokenIndex != i) {
+                    _controllers[openedTokenIndex!].hide();
+                  }
+                  openedTokenIndex = openedTokenIndex == i ? null : i;
+                  _controllers[i].toggle();
+                });
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ChineseWordWidget extends StatelessWidget {
+  const _ChineseWordWidget({
+    super.key,
+    required this.token,
+    required this.onTab,
+  });
+
+  final Map<dynamic, dynamic> token;
+  final Function(OverlayPortalController) onTab;
+
+  @override
+  Widget build(BuildContext context) {
+    return FPortal(
+      portalBuilder:
+          (
+            BuildContext context,
+            OverlayPortalController controller,
+            ValueListenable<({Rect child, Size portal})?> geometry,
+          ) {
+            return ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 300),
+              child: FCard(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12.0,
+                    vertical: 4.0,
+                  ),
+                  child: Text(token['gloss_en']),
+                ),
+              ),
+            );
+          },
+      builder: (context, controller, child) => GestureDetector(
+        onTap: () {
+          onTab(controller);
+        },
+        child: child,
+      ),
+      child: Column(
+        children: [
+          Text(
+            style: TextStyle(
+              fontSize: 16.0,
+              fontWeight: FontWeight.w300,
+              color: context.theme.colors.mutedForeground,
+            ),
+            token['pinyin'],
+          ),
+          Text(
+            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 28.0),
+            token['word'],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -102,7 +102,6 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    print('Building MyApp with syncResult: $_syncResult');
     final brightnessTheme = brightness == .dark
         ? FTheme.neutral.light
         : FTheme.neutral.dark;
