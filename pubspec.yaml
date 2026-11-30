@@ -41,7 +41,7 @@ dependencies:
   forui: ^0.28.0
   sqlite3: ^3.9.2
   parquet: ^0.2.1
-  sound_effect: ^0.2.0
+  flutter_soloud: ^5.4.3
 
 dev_dependencies:
   flutter_test:
