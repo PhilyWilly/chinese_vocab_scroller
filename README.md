@@ -1,17 +1,34 @@
-# chinese_vocab_scroller
+# Chinese Vocab Scroller
 
-A new Flutter project.
+This is a Flutter application that allows users to scroll through a list of Chinese vocabulary words. The app is designed to help users learn and practice their Chinese language skills by providing an interactive and engaging way to review vocabulary.
 
-## Getting Started
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+- Scroll through a list of Chinese vocabulary words
+- View the English translation of each word
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Installation
+
+To install and run the application, follow these steps:
+1. Ensure you have Flutter installed on your machine. You can follow the installation guide [here](https://docs.flutter.dev/get-started/install).
+2. Clone this repository to your local machine using the following command:
+   ```
+   git clone https://github.com/PhilyWilly/chinese_vocab_scroller.git
+    ```
+3. Navigate to the project directory:
+   ```
+   cd chinese_vocab_scroller
+   ```
+4. Get the dependencies:
+   ```
+   flutter pub get
+   ```
+5. Run the application:
+   ```
+   flutter run
+   ```
+
+## License
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
