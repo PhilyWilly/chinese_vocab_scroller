@@ -30,5 +30,10 @@ To install and run the application, follow these steps:
    flutter run
    ```
 
+
+## Standpoint on usage of AI
+This project was created with the assistance of AI tools, including Claude. The AI was used to help generate code snippets, provide suggestions, and assist with problem-solving during the development process. While AI tools were utilized, the final implementation and decision-making were carried out by the developer. The AI's contributions were guided and reviewed to ensure the quality and accuracy of the code.
+
+
 ## License
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
