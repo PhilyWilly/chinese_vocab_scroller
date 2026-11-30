@@ -1,3 +1,4 @@
+import 'package:audio_session/audio_session.dart';
 import 'package:chinese_vocab_scroller/hf/hf_handler.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
@@ -10,10 +11,20 @@ class SoundManager {
 
   SoundManager._internal();
 
-  final SoLoud _player = SoLoud.instance;
+  late final SoLoud _player;
   final Map<String, AudioSource> _loadedSounds = {};
 
   Future<void> init() async {
+    final session = await AudioSession.instance;
+    await session.configure(
+      const AudioSessionConfiguration(
+        avAudioSessionCategory: AVAudioSessionCategory.playback,
+        avAudioSessionCategoryOptions:
+            AVAudioSessionCategoryOptions.mixWithOthers,
+      ),
+    );
+    await session.setActive(true);
+    _player = SoLoud.instance;
     await _player.init();
   }
 
