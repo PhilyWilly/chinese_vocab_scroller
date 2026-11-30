@@ -34,7 +34,7 @@ class SoundManager {
       return;
     }
     print('File size: ${f.lengthSync()} bytes');
-    final audioSource = await _player.loadAsset(f.path);
+    final audioSource = await _player.loadFile(f.path);
     _loadedSounds[id] = audioSource;
   }
 }

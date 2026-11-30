@@ -27,10 +27,10 @@ Future<List<String>> randomVocabIds(Set<int> hskLevels, int count) async {
     final String? normalSound = vocabData.audioNormal;
     final String? slowedSound = vocabData.audioSlow;
     if (normalSound != null) {
-      SoundManager().addSound(normalSound, 'audio/$normalSound');
+      SoundManager().addSound(normalSound, normalSound);
     }
     if (slowedSound != null) {
-      SoundManager().addSound(slowedSound, 'audio/$slowedSound');
+      SoundManager().addSound(slowedSound, slowedSound);
     }
   }
   return result;
