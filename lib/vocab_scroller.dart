@@ -1,3 +1,4 @@
+import 'package:chinese_vocab_scroller/data/map_data.dart';
 import 'package:chinese_vocab_scroller/vocab_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,9 +9,19 @@ class VocabScroller extends StatefulWidget {
   State<VocabScroller> createState() => _VocabScrollerState();
 }
 
+List<String> randomVocabIds(Set<int> hskLevels, int count) {
+  final List<String> allIds = [];
+  for (final level in hskLevels) {
+    final ids = MapData.hskLevelMap[level] ?? [];
+    allIds.addAll(ids);
+  }
+  allIds.shuffle();
+  return allIds.take(count).toList();
+}
+
 class _VocabScrollerState extends State<VocabScroller> {
   final PageController _pageController = PageController();
-  final List<String> _items = List.generate(10, (i) => 'Item $i');
+  final List<String> _items = randomVocabIds({1}, 10);
   bool _isFetchingMore = false;
 
   void _onPageChanged(int index) {
@@ -34,10 +45,8 @@ class _VocabScrollerState extends State<VocabScroller> {
 
   Future<void> _loadMoreItems() async {
     setState(() => _isFetchingMore = true);
-    await Future.delayed(const Duration(milliseconds: 300));
-    final start = _items.length;
     setState(() {
-      _items.addAll(List.generate(10, (i) => 'Item ${start + i}'));
+      _items.addAll(randomVocabIds({1}, 10));
       _isFetchingMore = false;
     });
   }
@@ -56,7 +65,7 @@ class _VocabScrollerState extends State<VocabScroller> {
       itemCount: _items.length,
       onPageChanged: _onPageChanged,
       itemBuilder: (context, index) {
-        return VocabTile(id: "hsk1-0002");
+        return VocabTile(id: _items[index]);
       },
     );
   }

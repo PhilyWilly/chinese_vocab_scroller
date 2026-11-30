@@ -6,14 +6,31 @@ import 'package:parquet/parquet.dart';
 
 class MapData {
   static final Map<String, Map<String, dynamic>> idMap = {};
+  static final Map<int, List<String>> hskLevelMap = {};
 
   Future<void> loadData() async {
+    await _loadIdMap();
+    await _loadHskLevelMap();
+  }
+
+  Future<void> _loadIdMap() async {
     final File dataset = await datasetFile('data/train.parquet');
     final Map<String, Map<String, dynamic>> data = await compute(
       _parseParquet,
       await dataset.readAsBytes(),
     );
     idMap.addAll(data);
+  }
+
+  Future<void> _loadHskLevelMap() async {
+    if (idMap.isEmpty) {
+      await _loadIdMap();
+    }
+    for (final entry in idMap.entries) {
+      final id = entry.key;
+      final hskLevel = entry.value['hsk_level'] as int;
+      hskLevelMap.putIfAbsent(hskLevel, () => []).add(id);
+    }
   }
 }
 
