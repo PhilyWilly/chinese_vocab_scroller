@@ -216,6 +216,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.2"
+  libbigdata:
+    dependency: "direct main"
+    description:
+      name: libbigdata
+      sha256: "96b8bc03b5ea9493d513d1ce51ebca8edddc4c3bc0adefdefb20476880317449"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.0.0"
+  libcompress:
+    dependency: transitive
+    description:
+      name: libcompress
+      sha256: d7dd22f88a15c69a5aa5618ca35d850b3d04203a225a4c05ca76780acbbeb4b3
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.0"
   lints:
     dependency: transitive
     description:
@@ -344,6 +360,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.0"
+  petitparser:
+    dependency: transitive
+    description:
+      name: petitparser
+      sha256: "2f1564aadb14215e478563b5406cb80729d022158c01dc50c96013c2f7eb4790"
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.1.0"
   platform:
     dependency: transitive
     description:
@@ -477,6 +501,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
+  xml:
+    dependency: transitive
+    description:
+      name: xml
+      sha256: "0fe8cc98946def31cbcbc8734aa4067031e6f65ea3a78a508060bfed2200bfeb"
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.1.0"
   yaml:
     dependency: transitive
     description:

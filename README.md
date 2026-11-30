@@ -30,8 +30,30 @@ To install and run the application, follow these steps:
    flutter run
    ```
 
+## Dataset
 
-## Standpoint on usage of AI
+
+Table has 9931 rows and 17 columns.
+Column: id, Type: BinaryColumn
+Column: hsk_level, Type: Int64Column
+Column: topic, Type: BinaryColumn
+Column: sentence_type, Type: BinaryColumn
+Column: chinese, Type: BinaryColumn
+Column: traditional, Type: BinaryColumn
+Column: pinyin, Type: BinaryColumn
+Column: pinyin_numbered, Type: BinaryColumn
+Column: translation, Type: StructColumn
+Column: tokens, Type: ListColumn
+Column: grammar_points, Type: ListColumn
+Column: grammar_tags, Type: ListColumn
+Column: audio, Type: StructColumn
+Column: audio_meta, Type: StructColumn
+Column: exam_vocab_level_2025, Type: Int64Column
+Column: audio_normal, Type: BinaryColumn
+Column: audio_slow, Type: BinaryColumn
+
+
+## Usage of AI
 This project was created with the assistance of AI tools, including Claude. The AI was used to help generate code snippets, provide suggestions, and assist with problem-solving during the development process. While AI tools were utilized, the final implementation and decision-making were carried out by the developer. The AI's contributions were guided and reviewed to ensure the quality and accuracy of the code.
 
 

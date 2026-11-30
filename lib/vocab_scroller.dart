@@ -1,3 +1,4 @@
+import 'package:chinese_vocab_scroller/vocab_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 class VocabScroller extends StatefulWidget {
@@ -49,23 +50,14 @@ class _VocabScrollerState extends State<VocabScroller> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: PageView.builder(
-        controller: _pageController,
-        scrollDirection: Axis.vertical,
-        itemCount: _items.length,
-        onPageChanged: _onPageChanged,
-        itemBuilder: (context, index) {
-          return Container(
-            color: Colors.primaries[index % Colors.primaries.length].shade900,
-            alignment: Alignment.center,
-            child: Text(
-              _items[index],
-              style: const TextStyle(color: Colors.white, fontSize: 28),
-            ),
-          );
-        },
-      ),
+    return PageView.builder(
+      controller: _pageController,
+      scrollDirection: Axis.vertical,
+      itemCount: _items.length,
+      onPageChanged: _onPageChanged,
+      itemBuilder: (context, index) {
+        return VocabTile(id: "hsk1-0002");
+      },
     );
   }
 }
