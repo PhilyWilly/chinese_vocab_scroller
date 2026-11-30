@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:chinese_vocab_scroller/hf/hf_handler.dart';
 import 'package:parquet/parquet.dart';
 
@@ -8,14 +10,24 @@ class MapData {
 
   Future<void> loadData() async {
     final File dataset = await datasetFile('data/train.parquet');
-    final ParquetReader reader = ParquetReader.fromBytes(
+    final Map<String, Map<String, dynamic>> data = await compute(
+      _parseParquet,
       await dataset.readAsBytes(),
     );
-    final ParquetTable table = await reader.readTable();
-    for (int i = 0; i < table.numRows; i++) {
-      final row = table.row(i);
-      final id = row['id'] as String;
-      idMap[id] = row.toMap();
-    }
+    idMap.addAll(data);
   }
+}
+
+Future<Map<String, Map<String, dynamic>>> _parseParquet(
+  Uint8List bytes,
+) async {
+  final ParquetReader reader = ParquetReader.fromBytes(bytes);
+  final ParquetTable table = await reader.readTable();
+  final Map<String, Map<String, dynamic>> data = {};
+  for (int i = 0; i < table.numRows; i++) {
+    final row = table.row(i);
+    final id = row['id'] as String;
+    data[id] = row.toMap();
+  }
+  return data;
 }

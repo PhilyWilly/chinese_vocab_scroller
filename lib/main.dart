@@ -36,6 +36,7 @@ class _MyAppState extends State<MyApp> {
   late final DateTime beginning;
   int _syncProgressDone = 0;
   int _syncProgressTotal = 0;
+  bool creatingMapData = false;
   late final Timer _syncTimer;
   Brightness brightness = .light;
 
@@ -60,12 +61,16 @@ class _MyAppState extends State<MyApp> {
         )
         .then((r) {
           debugPrint('Sync result: $r');
+          setState(() {
+            creatingMapData = true;
+          });
           MapData()
               .loadData()
               .then((_) {
                 print('MapData loaded successfully.');
                 setState(() {
                   _syncResult = r;
+                  creatingMapData = false;
                 });
               })
               .catchError((e) {
@@ -110,6 +115,7 @@ class _MyAppState extends State<MyApp> {
                   beginning: beginning,
                   syncProgressDone: _syncProgressDone,
                   syncProgressTotal: _syncProgressTotal,
+                  creatingMapData: creatingMapData,
                 ),
               )
             : Homescreen(),
