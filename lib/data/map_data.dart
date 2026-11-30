@@ -34,24 +34,35 @@ class MapData {
   }
 }
 
+const BATCH_SIZE = 10;
+
 Future<Map<String, Map<String, dynamic>>> _parseParquet(String path) async {
-  final ParquetTable table = await _readParquetFile(path);
+  print('Parsing Parquet file...');
+  final ParquetReader reader = await _openParquetFile(path);
+  print('Parquet table read. Number of rows: ${reader.numRows}');
   final Map<String, Map<String, dynamic>> data = {};
-  for (int i = 0; i < table.numRows; i++) {
-    final row = table.row(i);
-    final id = row['id'] as String;
-    data[id] = row.toMap();
+  await for (final rowGroup in reader.readRowGroups()) {
+    print('Reading row group with ${rowGroup.rows.length} rows...');
+    for (final row in rowGroup.rows) {
+      final id = row['id'] as String;
+      data[id] = row.toMap();
+    }
   }
+  // for (int i = 0; i < reader.numRows ~/ BATCH_SIZE; i++) {
+  //   print('Reading batch ${i + 1} of ${reader.numRows ~/ BATCH_SIZE}');
+  //   final rows = await reader.readRowGroup(i, maxRows: BATCH_SIZE);
+  //   print('Batch ${i + 1} read. Number of rows in batch: ${rows.rows.length}');
+  //   for (final row in rows.rows) {
+  //     final id = row['id'] as String;
+  //     data[id] = row.toMap();
+  //   }
+  // }
   return data;
 }
 
 Future<ParquetReader> _openParquetFile(String path) async {
+  print('Opening Parquet file...');
   final File file = File(path);
   final bytes = await file.readAsBytes();
   return ParquetReader.fromBytes(bytes);
-}
-
-Future<ParquetTable> _readParquetFile(String path) async {
-  final reader = await _openParquetFile(path);
-  return await reader.readTable();
 }
