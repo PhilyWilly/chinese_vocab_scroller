@@ -10,6 +10,7 @@
 
 import 'dart:async';
 
+import 'package:chinese_vocab_scroller/data/map_data.dart';
 import 'package:chinese_vocab_scroller/hf/hf_datatypes.dart';
 import 'package:chinese_vocab_scroller/hf/hf_handler.dart';
 import 'package:chinese_vocab_scroller/homescreen.dart';
@@ -48,20 +49,32 @@ class _MyAppState extends State<MyApp> {
 
   void _syncDataset() {
     syncDataset(
-      concurrency: 8,
-      onProgress: (done, total) {
-        debugPrint('Sync progress: $done/$total');
-        setState(() {
-          _syncProgressDone = done;
-          _syncProgressTotal = total;
+          concurrency: 8,
+          onProgress: (done, total) {
+            debugPrint('Sync progress: $done/$total');
+            setState(() {
+              _syncProgressDone = done;
+              _syncProgressTotal = total;
+            });
+          },
+        )
+        .then((r) {
+          debugPrint('Sync result: $r');
+          MapData()
+              .loadData()
+              .then((_) {
+                print('MapData loaded successfully.');
+                setState(() {
+                  _syncResult = r;
+                });
+              })
+              .catchError((e) {
+                debugPrint('Error loading MapData: $e');
+              });
+        })
+        .catchError((e) {
+          debugPrint('Error loading data: $e');
         });
-      },
-    ).then((r) {
-      debugPrint('Sync result: $r');
-      setState(() {
-        _syncResult = r;
-      });
-    });
   }
 
   void _startTimer() {
