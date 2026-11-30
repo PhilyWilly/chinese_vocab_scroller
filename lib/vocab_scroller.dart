@@ -27,10 +27,10 @@ Future<List<String>> randomVocabIds(Set<int> hskLevels, int count) async {
     final String? normalSound = vocabData.audioNormal;
     final String? slowedSound = vocabData.audioSlow;
     if (normalSound != null) {
-      SoundManager().addSound(normalSound, 'assets/audio/$normalSound');
+      SoundManager().addSound(normalSound, 'audio/$normalSound');
     }
     if (slowedSound != null) {
-      SoundManager().addSound(slowedSound, 'assets/audio/$slowedSound');
+      SoundManager().addSound(slowedSound, 'audio/$slowedSound');
     }
   }
   return result;
@@ -70,7 +70,7 @@ class _VocabScrollerState extends State<VocabScroller> {
   }
 
   @override
-  void initState() async {
+  void initState() {
     super.initState();
     _loadMoreItems(); // Initial load
   }

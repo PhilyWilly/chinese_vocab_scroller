@@ -1,3 +1,4 @@
+import 'package:chinese_vocab_scroller/hf/hf_handler.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 class SoundManager {
@@ -25,7 +26,15 @@ class SoundManager {
   }
 
   void addSound(String id, String assetPath) async {
-    final audioSource = await _player.loadAsset(assetPath);
+    final f = await datasetFile(assetPath);
+    print('Loading sound from: ${f.path}');
+    print('File exists: ${f.existsSync()}');
+    if (!f.existsSync()) {
+      print('File does not exist: ${f.path}');
+      return;
+    }
+    print('File size: ${f.lengthSync()} bytes');
+    final audioSource = await _player.loadAsset(f.path);
     _loadedSounds[id] = audioSource;
   }
 }
