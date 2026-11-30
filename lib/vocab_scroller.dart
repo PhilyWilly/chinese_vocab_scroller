@@ -1,4 +1,5 @@
 import 'package:chinese_vocab_scroller/data/map_data.dart';
+import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:chinese_vocab_scroller/vocab_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,19 +10,35 @@ class VocabScroller extends StatefulWidget {
   State<VocabScroller> createState() => _VocabScrollerState();
 }
 
-List<String> randomVocabIds(Set<int> hskLevels, int count) {
+Future<List<String>> randomVocabIds(Set<int> hskLevels, int count) async {
   final List<String> allIds = [];
   for (final level in hskLevels) {
     final ids = MapData.hskLevelMap[level] ?? [];
     allIds.addAll(ids);
   }
   allIds.shuffle();
-  return allIds.take(count).toList();
+  final List<String> result = allIds.take(count).toList();
+  for (final id in result) {
+    final vocabData = await VocabTileData.fromIdMap(id);
+    if (vocabData == null) {
+      print('No vocab data found for id: $id');
+      continue;
+    }
+    final String? normalSound = vocabData.audioNormal;
+    final String? slowedSound = vocabData.audioSlow;
+    if (normalSound != null) {
+      SoundManager().addSound(normalSound, 'assets/audio/$normalSound');
+    }
+    if (slowedSound != null) {
+      SoundManager().addSound(slowedSound, 'assets/audio/$slowedSound');
+    }
+  }
+  return result;
 }
 
 class _VocabScrollerState extends State<VocabScroller> {
   final PageController _pageController = PageController();
-  final List<String> _items = randomVocabIds({1}, 10);
+  final List<String> _items = [];
   bool _isFetchingMore = false;
 
   void _onPageChanged(int index) {
@@ -45,10 +62,17 @@ class _VocabScrollerState extends State<VocabScroller> {
 
   Future<void> _loadMoreItems() async {
     setState(() => _isFetchingMore = true);
+    final addingItems = await randomVocabIds({1}, 10);
     setState(() {
-      _items.addAll(randomVocabIds({1}, 10));
+      _items.addAll(addingItems);
       _isFetchingMore = false;
     });
+  }
+
+  @override
+  void initState() async {
+    super.initState();
+    _loadMoreItems(); // Initial load
   }
 
   @override

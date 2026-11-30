@@ -15,12 +15,14 @@ import 'package:chinese_vocab_scroller/hf/hf_datatypes.dart';
 import 'package:chinese_vocab_scroller/hf/hf_handler.dart';
 import 'package:chinese_vocab_scroller/homescreen.dart';
 import 'package:chinese_vocab_scroller/loading_screen.dart';
+import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SoundManager().init();
   runApp(MyApp());
 }
 

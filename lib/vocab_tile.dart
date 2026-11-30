@@ -1,4 +1,5 @@
 import 'package:chinese_vocab_scroller/data/map_data.dart';
+import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -80,6 +81,14 @@ class VocabTile extends StatelessWidget {
     return result;
   }
 
+  void _playAudio(String? audioUrl) {
+    if (audioUrl == null || audioUrl.isEmpty) {
+      print('No audio available for this entry.');
+      return;
+    }
+    SoundManager().playSound(audioUrl);
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
@@ -92,6 +101,7 @@ class VocabTile extends StatelessWidget {
         } else if (asyncSnapshot.hasData) {
           final VocabTileData data = asyncSnapshot.data!;
           print('Dataset for id $id: ${data.hskLevel}');
+          _playAudio(data.audioNormal);
           return Center(
             child: Text(
               '${data.chinese} (${data.pinyin}) - ${data.translation['en']} [HSK Level: ${data.hskLevel}]',
