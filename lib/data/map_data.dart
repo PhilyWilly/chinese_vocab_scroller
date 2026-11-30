@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:chinese_vocab_scroller/hf/hf_handler.dart';
@@ -18,9 +17,7 @@ class MapData {
   }
 }
 
-Future<Map<String, Map<String, dynamic>>> _parseParquet(
-  Uint8List bytes,
-) async {
+Future<Map<String, Map<String, dynamic>>> _parseParquet(Uint8List bytes) async {
   final ParquetReader reader = ParquetReader.fromBytes(bytes);
   final ParquetTable table = await reader.readTable();
   final Map<String, Map<String, dynamic>> data = {};
