@@ -1,4 +1,5 @@
 import 'package:chinese_vocab_scroller/data/map_data.dart';
+import 'package:chinese_vocab_scroller/helper/spoiler.dart';
 import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -131,41 +132,76 @@ class _VocabTileWidget extends StatelessWidget {
   final VoidCallback onPlayNormal;
   final VoidCallback onPlaySlow;
 
+  String _prettierText(String text) {
+    return text
+        .replaceAll(RegExp('-'), ' ')
+        .replaceAll(RegExp('_'), ' ')
+        .capitalizeSentence();
+  }
+
   @override
   Widget build(BuildContext context) {
     return FCard(
       child: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
+        child: Stack(
           children: [
-            Row(
-              spacing: 4.0,
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Column(
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                FButton.icon(
-                  onPress: onPlayNormal,
-                  size: FButtonSizeVariant.sm,
-                  child: const Icon(FLucideIcons.volume2),
-                ),
+                Row(
+                  spacing: 4.0,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Spacer(),
 
-                const Spacer(),
-                FBadge(
-                  variant: FBadgeVariant.secondary,
-                  child: Text('HSK: ${data.hskLevel}'),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(
+                        _prettierText(data.topic),
+                        style: const TextStyle(fontSize: 18.0),
+                      ),
+                    ),
+                    const Spacer(),
+                  ],
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _ChineseSentenceWidget(data: data.tokens),
+                        SizedBox(height: 32.0),
+                        Spoiler(
+                          child: Text(
+                            data.translation['en'] ?? 'No Translation',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 24.0),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _ChineseSentenceWidget(data: data.tokens),
-                  SizedBox(height: 32.0),
-                  Text('Topic: ${data.topic}'),
-                  Text('Translation: ${data.translation['en']}'),
-                ],
+            Positioned(
+              top: 0,
+              left: 0,
+              child: FButton.icon(
+                onPress: onPlayNormal,
+                size: FButtonSizeVariant.sm,
+                child: const Icon(FLucideIcons.volume2),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: FBadge(
+                variant: FBadgeVariant.secondary,
+                child: Text('HSK: ${data.hskLevel}'),
               ),
             ),
           ],
@@ -279,5 +315,16 @@ class _ChineseWordWidget extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+extension on String {
+  String capitalizeSentence() {
+    if (isEmpty) return this;
+    return this.split(' ').map((w) => w.capitalize()).join(' ');
+  }
+
+  String capitalize() {
+    return length > 0 ? '${this[0].toUpperCase()}${substring(1)}' : this;
   }
 }
