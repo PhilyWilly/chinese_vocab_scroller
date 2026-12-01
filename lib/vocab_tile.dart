@@ -161,11 +161,10 @@ class _VocabTileWidget extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('Topic: ${data.topic}'),
-                  Text('Chinese: ${data.chinese}'),
-                  Text('Pinyin: ${data.pinyin}'),
-                  Text('Translation: ${data.translation['en']}'),
                   _ChineseSentenceWidget(data: data.tokens),
+                  SizedBox(height: 32.0),
+                  Text('Topic: ${data.topic}'),
+                  Text('Translation: ${data.translation['en']}'),
                 ],
               ),
             ),
@@ -263,17 +262,18 @@ class _ChineseWordWidget extends StatelessWidget {
         child: child,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
             style: TextStyle(
-              fontSize: 16.0,
+              fontSize: 20.0,
               fontWeight: FontWeight.w300,
               color: context.theme.colors.mutedForeground,
             ),
             token['pinyin'],
           ),
           Text(
-            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 28.0),
+            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 42.0),
             token['word'],
           ),
         ],
