@@ -13,10 +13,12 @@ import 'dart:async';
 import 'package:chinese_vocab_scroller/data/map_data.dart';
 import 'package:chinese_vocab_scroller/hf/hf_datatypes.dart';
 import 'package:chinese_vocab_scroller/hf/hf_handler.dart';
-import 'package:chinese_vocab_scroller/homescreen.dart';
+import 'package:chinese_vocab_scroller/pages/homescreen.dart';
 import 'package:chinese_vocab_scroller/loading_screen.dart';
 import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
+import 'package:chinese_vocab_scroller/theme.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -102,24 +104,24 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final brightnessTheme = brightness == .dark
-        ? FTheme.neutral.light
-        : FTheme.neutral.dark;
-    final theme = brightnessTheme.touch;
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: FTheme(
-        data: theme,
-        child: _syncResult == null
-            ? FScaffold(
-                child: LoadingScreen(
-                  beginning: beginning,
-                  syncProgressDone: _syncProgressDone,
-                  syncProgressTotal: _syncProgressTotal,
-                  creatingMapData: creatingMapData,
-                ),
-              )
-            : Homescreen(),
+    final theme = getTheme(context);
+    return ProviderScope(
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        color: theme.colors.background,
+        home: FTheme(
+          data: theme,
+          child: _syncResult == null
+              ? FScaffold(
+                  child: LoadingScreen(
+                    beginning: beginning,
+                    syncProgressDone: _syncProgressDone,
+                    syncProgressTotal: _syncProgressTotal,
+                    creatingMapData: creatingMapData,
+                  ),
+                )
+              : Homescreen(),
+        ),
       ),
     );
   }

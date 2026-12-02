@@ -1,6 +1,7 @@
+import 'package:chinese_vocab_scroller/pages/settings_page.dart';
 import 'package:chinese_vocab_scroller/vocab_scroller.dart';
-import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Homescreen extends StatelessWidget {
   const new({super.key});
@@ -14,9 +15,11 @@ class Homescreen extends StatelessWidget {
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         suffixes: [
-          FButton(
+          FButton.icon(
             onPress: () {
-              // Implement your settings action here
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) => const SettingsPage()),
+              );
             },
             child: const Icon(FLucideIcons.settings),
           ),
