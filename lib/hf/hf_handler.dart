@@ -393,7 +393,7 @@ class HfHandler implements OfflineDataProviderInterface {
 
   @override
   Future<File> getAudioFilePath(String id) async {
-    return await _datasetFile('$id');
+    return await _datasetFile(id);
   }
 
   @override

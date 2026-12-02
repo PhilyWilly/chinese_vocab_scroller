@@ -34,7 +34,7 @@ class MapData {
   }
 }
 
-const BATCH_SIZE = 10;
+const batchSize = 10;
 
 Future<Map<String, Map<String, dynamic>>> _parseParquet(String path) async {
   print('Parsing Parquet file...');

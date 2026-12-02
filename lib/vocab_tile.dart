@@ -212,7 +212,7 @@ class _VocabTileWidget extends StatelessWidget {
 }
 
 class _ChineseSentenceWidget extends StatefulWidget {
-  const _ChineseSentenceWidget({super.key, required this.data});
+  const _ChineseSentenceWidget({required this.data});
 
   final List<Map<dynamic, dynamic>> data;
 
@@ -260,11 +260,7 @@ class _ChineseSentenceWidgetState extends State<_ChineseSentenceWidget> {
 }
 
 class _ChineseWordWidget extends StatelessWidget {
-  const _ChineseWordWidget({
-    super.key,
-    required this.token,
-    required this.onTab,
-  });
+  const _ChineseWordWidget({required this.token, required this.onTab});
 
   final Map<dynamic, dynamic> token;
   final Function(OverlayPortalController) onTab;
@@ -321,7 +317,7 @@ class _ChineseWordWidget extends StatelessWidget {
 extension on String {
   String capitalizeSentence() {
     if (isEmpty) return this;
-    return this.split(' ').map((w) => w.capitalize()).join(' ');
+    return split(' ').map((w) => w.capitalize()).join(' ');
   }
 
   String capitalize() {
