@@ -29,6 +29,7 @@ class SoundManager {
   }
 
   void playSound(String id) {
+    stopAllSounds(); // This is for no duplicate audios
     if (!_loadedSounds.containsKey(id)) {
       print('Sound with id $id not found. Make sure to add it first.');
       return;
@@ -44,5 +45,9 @@ class SoundManager {
     }
     final audioSource = await _player.loadFile(f.path);
     _loadedSounds[id] = audioSource;
+  }
+
+  void stopAllSounds() {
+    _player.stopAll();
   }
 }
