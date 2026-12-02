@@ -1,7 +1,11 @@
+import 'dart:io';
+
+import 'package:chinese_vocab_scroller/hf/hf_datatypes.dart';
+
 abstract interface class DataProviderInterface {
   /// Getters
-  Future<String> getParquetFilePath();
-  Future<String> getAudioFilePath(String id);
+  Future<File> getParquetFilePath();
+  Future<File> getAudioFilePath(String id);
 
   /// Methods
   /// Set up the HFInterface, including downloading and storing the parquet locally.
@@ -11,7 +15,7 @@ abstract interface class DataProviderInterface {
 abstract interface class OfflineDataProviderInterface
     implements DataProviderInterface {
   bool isStoringLocally();
-  Future<void> storeLocally(
+  Future<SyncResult> storeLocally(
     bool store, {
     Function(double progress)? onProgress,
   });

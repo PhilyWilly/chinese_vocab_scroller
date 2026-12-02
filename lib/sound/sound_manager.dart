@@ -37,7 +37,7 @@ class SoundManager {
   }
 
   void addSound(String id, String assetPath) async {
-    final f = await datasetFile(assetPath);
+    final f = await HfHandler().getAudioFilePath(assetPath);
     if (!f.existsSync()) {
       print('File does not exist: ${f.path}');
       return;

@@ -14,7 +14,7 @@ class MapData {
   }
 
   Future<void> _loadIdMap() async {
-    final File dataset = await datasetFile('data/train.parquet');
+    final File dataset = await HfHandler().getParquetFilePath();
     final Map<String, Map<String, dynamic>> data = await compute(
       _parseParquet,
       dataset.path,

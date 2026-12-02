@@ -1,29 +1,35 @@
 // ignore_for_file: constant_identifier_names
 
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+
+const int roundBy = 2;
 
 class LoadingScreen extends StatelessWidget {
   const new({
     super.key,
     required this.beginning,
-    required this.syncProgressDone,
-    required this.syncProgressTotal,
+    required this.syncProgress,
     required this.creatingMapData,
   });
 
   final DateTime beginning;
-  final int syncProgressDone;
-  final int syncProgressTotal;
+  final double syncProgress;
   final bool creatingMapData;
 
   DateTime estimatedCompletion() {
-    if (syncProgressDone == 0) return DateTime.now();
+    if (syncProgress == 1) return DateTime.now();
     final elapsed = DateTime.now().difference(beginning);
     final estimatedTotalDuration =
-        elapsed * syncProgressTotal ~/ syncProgressDone;
+        elapsed *
+        (1 / syncProgress); // Estimate total duration based on progress
     return beginning.add(estimatedTotalDuration);
   }
+
+  double get prettySyncProgressDone =>
+      (syncProgress * pow(10, roundBy + 2)).round() / pow(10, roundBy);
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +45,7 @@ class LoadingScreen extends StatelessWidget {
         ),
       );
     }
-    if (syncProgressDone <= 0) {
+    if (syncProgress <= 0) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -63,7 +69,7 @@ class LoadingScreen extends StatelessWidget {
           const FCircularProgress(),
           const SizedBox(height: 16),
           Text(
-            'Syncing dataset... (${syncProgressDone / syncProgressTotal})\n'
+            'Syncing dataset... ($prettySyncProgressDone%)\n'
             'Estimated time remaining: $minutesRemaining:$secondsRemaining',
             textAlign: TextAlign.center,
           ),

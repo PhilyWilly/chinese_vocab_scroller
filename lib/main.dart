@@ -9,6 +9,7 @@
 /// See: https://opensource.org/licenses/MIT
 
 import 'dart:async';
+import 'dart:math';
 
 import 'package:chinese_vocab_scroller/data/map_data.dart';
 import 'package:chinese_vocab_scroller/hf/hf_datatypes.dart';
@@ -38,8 +39,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   SyncResult? _syncResult;
   late final DateTime beginning;
-  int _syncProgressDone = 0;
-  int _syncProgressTotal = 0;
+  double _syncProgress = 0;
   bool creatingMapData = false;
   late final Timer _syncTimer;
   Brightness brightness = .light;
@@ -53,13 +53,12 @@ class _MyAppState extends State<MyApp> {
   }
 
   void _syncDataset() {
-    syncDataset(
-          concurrency: 8,
-          onProgress: (done, total) {
-            debugPrint('Sync progress: $done/$total');
+    HfHandler()
+        .storeLocally(
+          true,
+          onProgress: (double progress) {
             setState(() {
-              _syncProgressDone = done;
-              _syncProgressTotal = total;
+              _syncProgress = progress;
             });
           },
         )
@@ -115,8 +114,7 @@ class _MyAppState extends State<MyApp> {
               ? FScaffold(
                   child: LoadingScreen(
                     beginning: beginning,
-                    syncProgressDone: _syncProgressDone,
-                    syncProgressTotal: _syncProgressTotal,
+                    syncProgress: _syncProgress,
                     creatingMapData: creatingMapData,
                   ),
                 )
