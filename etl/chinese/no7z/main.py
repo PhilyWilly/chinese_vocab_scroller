@@ -1,5 +1,6 @@
-from etl.chinese.no7z.converter import convert_all
-from etl.chinese.no7z.pull_huggingface import download_hsk_sentences_audio
+from cloud_flare_adapter import upload_to_cloudflare
+from converter import convert_all
+from pull_huggingface import download_hsk_sentences_audio
 
 
 def main():
