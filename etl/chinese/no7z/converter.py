@@ -19,11 +19,11 @@ HSK7_FOLDERS = [
 ]
 
 def convert_all():
-    print("Starting HSK ETL process...")
+    print("Starting HSK Transform process...")
     remove_old_files()
     transform_json_to_sqlite()
     transform_audio_to_zip()
-    print("HSK ETL process completed.")
+    print("HSK Transform process completed.")
 
 def remove_old_files():
     print("Removing old files...")
