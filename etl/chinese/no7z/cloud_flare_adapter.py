@@ -10,7 +10,9 @@ ACCOUNT_ID = os.environ["R2_ACCOUNT_ID"]
 ACCESS_KEY_ID = os.environ["R2_ACCESS_KEY_ID"]
 SECRET_ACCESS_KEY = os.environ["R2_SECRET_ACCESS_KEY"]
 BUCKET_NAME = "vocab-data"
+BUCKET_FOLDER = "chinese/no7z"
 LOCAL_DIR = Path("./etl/chinese/no7z/data/output")
+
 
 def object_exists(s3_client, bucket_name: str, object_key: str) -> bool:
     try:
@@ -34,6 +36,7 @@ def upload_to_cloudflare():
     for file_path in LOCAL_DIR.rglob("*"):
         if file_path.is_file():
             object_key = file_path.relative_to(LOCAL_DIR).as_posix()
+            object_key = f"{BUCKET_FOLDER}/{object_key}"
             if object_exists(s3, BUCKET_NAME, object_key):
                 print(f"Skipped (already exists): {object_key}")
                 continue
