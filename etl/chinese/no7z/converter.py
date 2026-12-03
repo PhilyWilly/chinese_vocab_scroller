@@ -1,4 +1,4 @@
-import glob
+import zstandard as zstd
 from pathlib import Path
 import shutil
 import sqlite3
@@ -18,12 +18,63 @@ HSK7_FOLDERS = [
     "5000-5999"
 ]
 
+# Only tracks audio files.
+# This is used so that the client know which mp3 is from which zip file.
+file_dict = {}
+
+def add_file_dict_entry(zip_file, file_path):
+    str_zip_file = str(zip_file)
+    str_file_path = str(file_path)
+    if file_dict.get(str_zip_file) is None:
+        file_dict[str_zip_file] = []
+    file_dict[str_zip_file].append(str_file_path)
+
+def rename_dict_file_to_hash(zip_file, hash_value: str):
+    if file_dict.get(str(zip_file)) is None:
+        print(f"No entry found for {zip_file} in file_dict. Skipping rename.")
+        return
+    str_zip_file = str(zip_file)
+    file_dict[hash_value] = file_dict[str_zip_file]
+    del file_dict[str_zip_file]
+    
+
+
 def convert_all():
     print("Starting HSK Transform process...")
     remove_old_files()
     transform_json_to_sqlite()
     transform_audio_to_zip()
+    create_schema_json()
+    create_manifest()
     print("HSK Transform process completed.")
+
+def create_manifest():
+    print("Creating manifest of output files...")
+    manifest = []
+    for file_path in OUTPUT_PATH.rglob("*"):
+        if file_path.is_file():
+            relative_path = file_path.relative_to(OUTPUT_PATH)
+            manifest.append(str(relative_path))
+    manifest.sort()
+    manifest_path = OUTPUT_PATH / "manifest.txt"
+    with open(manifest_path, "w") as f:
+        for item in manifest:
+            f.write(f"{item}\n")
+    print(f"Manifest created at {manifest_path}")
+
+def create_schema_json():
+    import json
+    print("Creating schema.json for output files...")
+    schema_path = TRANSFORM_PATH / "schema.json"
+    with open(schema_path, "w") as f:
+        json.dump(file_dict, f, indent=4)
+    print(f"schema.json created at {schema_path}")
+
+    cctx = zstd.ZstdCompressor(level=3)
+    schema_archive_path = OUTPUT_PATH / "schema.json.zst"
+
+    with open(schema_path, "rb") as f_in, open(schema_archive_path, "wb") as f_out:
+        cctx.copy_stream(f_in, f_out)
 
 def remove_old_files():
     print("Removing old files...")
@@ -106,6 +157,7 @@ def transform_hsk_to_zip(source_dir, zip_folder, output_zip, file_check):
             rel_posix = file_path.relative_to(source_dir).as_posix()
             arcname = f"{zip_folder}/{rel_posix}"
             zf.write(file_path, arcname=arcname)
+            add_file_dict_entry(output_zip, arcname)
 
     return output_zip
 
@@ -175,9 +227,11 @@ def copy_to_hash(input_path: str, output_path: str, file_extension: str) -> str:
             sha256.update(chunk)
 
     file_hash = sha256.hexdigest()
-    hashed_path = os.path.join(output_path, f"{file_hash}.{file_extension}")
+    file_name = f"{file_hash}.{file_extension}"
+    hashed_path = os.path.join(output_path, file_name)
 
     shutil.copy2(input_path, hashed_path)
+    rename_dict_file_to_hash(input_path, file_name)
     print(f"Files copied to: {hashed_path}")
     return hashed_path
 
