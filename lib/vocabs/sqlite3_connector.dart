@@ -45,7 +45,10 @@ class Sqlite3Connector {
 
   Future<VocabSentenceData> getSentenceData(int id) async {
     final db = await openDatabase();
-    final result = db.select('SELECT * FROM SENTENCE WHERE id = ?', [id]);
+    final result = db.select(
+      'SELECT id, difficulty, topic, sentence, latin, translation, audio_file FROM SENTENCE WHERE id = ?',
+      [id],
+    );
     if (result.isEmpty) {
       db.close();
       throw Exception('No sentence found for id $id');
