@@ -1,9 +1,11 @@
+import 'package:chinese_vocab_scroller/data/settings.dart';
 import 'package:chinese_vocab_scroller/helper/spoiler.dart';
 import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
 import 'package:chinese_vocab_scroller/vocabs/vocab_connector_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/unstable/ffi_bindings.dart';
@@ -90,7 +92,7 @@ class VocabTile extends StatelessWidget {
   }
 }
 
-class _VocabTileWidget extends StatelessWidget {
+class _VocabTileWidget extends ConsumerWidget {
   const _VocabTileWidget({required this.data, required this.onPlayNormal});
 
   final VocabSentenceData data;
@@ -104,7 +106,9 @@ class _VocabTileWidget extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+
     return FCard(
       child: Padding(
         padding: const EdgeInsets.all(8.0),
@@ -138,13 +142,20 @@ class _VocabTileWidget extends StatelessWidget {
                       children: [
                         _ChineseSentenceWidget(data: data.tokens),
                         SizedBox(height: 32.0),
-                        Spoiler(
-                          child: Text(
+                        if (settings.hideTranslation)
+                          Spoiler(
+                            child: Text(
+                              data.translation,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 24.0),
+                            ),
+                          )
+                        else
+                          Text(
                             data.translation,
                             textAlign: TextAlign.center,
                             style: const TextStyle(fontSize: 24.0),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -223,14 +234,15 @@ class _ChineseSentenceWidgetState extends State<_ChineseSentenceWidget> {
   }
 }
 
-class _ChineseWordWidget extends StatelessWidget {
+class _ChineseWordWidget extends ConsumerWidget {
   const _ChineseWordWidget({required this.token, required this.onTab});
 
   final VocabWordData token;
   final Function(OverlayPortalController) onTab;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
     return FPortal(
       portalBuilder:
           (
@@ -260,7 +272,9 @@ class _ChineseWordWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (token.latin != null && token.latin!.isNotEmpty)
+          if (settings.showPinyin &&
+              token.latin != null &&
+              token.latin!.isNotEmpty)
             Text(
               style: TextStyle(
                 fontSize: 20.0,

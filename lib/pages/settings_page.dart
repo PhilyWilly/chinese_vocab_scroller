@@ -1,19 +1,34 @@
 import 'package:chinese_vocab_scroller/data/settings.dart';
 import 'package:chinese_vocab_scroller/theme.dart';
+import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
+import 'package:chinese_vocab_scroller/vocabs/vocab_connector_manager.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const Set<int> allHSKLevels = {0, 1, 2, 3, 4, 5, 6};
-
 class SettingsPage extends ConsumerWidget {
   const new({super.key});
 
+  Future<Set<int>> _allDifficulties() async {
+    final connector = VocabConnectorManager().currentVocabConnector;
+    if (connector == null) {
+      return {};
+    }
+    return await Sqlite3Connector(connector.dbFilePath)
+        .getAvailableDifficulties();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(settingsProvider);
-    final Set<int> hskLevels = settings.hskLevel;
+    final settings = ref.read(settingsProvider);
+    final Set<int> hskLevels = settings.difficulties;
+    final Set<String> selectedOptions = {
+      if (settings.showPinyin) 'showPinyin',
+      if (settings.hideTranslation) 'hideTranslation',
+    };
     print('Current HSK Levels: $hskLevels');
+    print('Current Show Pinyin: ${settings.showPinyin}');
+    print('Current Hide Translation: ${settings.hideTranslation}');
     return FTheme(
       data: getTheme(context),
       child: FScaffold(
@@ -35,29 +50,67 @@ class SettingsPage extends ConsumerWidget {
         child: Column(
           spacing: 8.0,
           children: [
-            FSelectMenuTile(
-              title: Text("HSK-Level"),
-              autoHide: false,
-              selectControl: .managed(
-                initial: hskLevels,
-                onChange: (newValue) {
-                  ref.read(settingsProvider.notifier).updateHSKSet(newValue);
-                  print('Saved HSK Levels: $newValue');
+            FutureBuilder(
+              future: _allDifficulties(),
+              builder: (context, asyncSnapshot) {
+                if (asyncSnapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: FCircularProgress());
+                }
+                if (asyncSnapshot.hasError) {
+                  return Center(child: Text('Error: ${asyncSnapshot.error}'));
+                }
+                if (!asyncSnapshot.hasData || asyncSnapshot.data!.isEmpty) {
+                  return const Center(
+                    child: Text('No difficulties available.'),
+                  );
+                }
+                return FSelectMenuTile(
+                  title: Text("HSK-Level"),
+                  autoHide: false,
+                  selectControl: .managed(
+                    initial: hskLevels,
+                    onChange: (newValue) {
+                      ref
+                          .read(settingsProvider.notifier)
+                          .updateHSKSet(newValue);
+                      print('Saved HSK Levels: $newValue');
+                    },
+                  ),
+                  menu: asyncSnapshot.data!.map((level) {
+                    return FSelectTile<int>(
+                      value: level,
+                      title: Text('HSK $level'),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+            FSelectTileGroup<String>(
+              control: .managed(
+                initial: selectedOptions,
+                onChange: (newValues) {
+                  ref
+                      .read(settingsProvider.notifier)
+                      .updateShowPinyin(newValues.contains('showPinyin'));
+                  ref
+                      .read(settingsProvider.notifier)
+                      .updateHideTranslation(
+                        newValues.contains('hideTranslation'),
+                      );
+                  print(
+                    'Saved Show Pinyin: ${newValues.contains('showPinyin')}',
+                  );
+                  print(
+                    'Saved Hide Translation: ${newValues.contains('hideTranslation')}',
+                  );
                 },
               ),
-              menu: allHSKLevels.map((level) {
-                return FSelectTile<int>(
-                  value: level,
-                  title: Text(level == 0 ? 'Other' : 'HSK $level'),
-                );
-              }).toList(),
-            ),
-            FSelectTileGroup(
               children: [
-                .tile(title: const Text('Theme'), value: 'theme'),
-                .tile(title: const Text('Theme'), value: 'theme'),
-                .tile(title: const Text('Theme'), value: 'theme'),
-                .tile(title: const Text('Theme'), value: 'theme'),
+                .tile(title: const Text('Show Pinyin'), value: 'showPinyin'),
+                .tile(
+                  title: const Text('Hide Translation'),
+                  value: 'hideTranslation',
+                ),
               ],
             ),
           ],

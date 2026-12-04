@@ -76,4 +76,11 @@ class Sqlite3Connector {
       audio: row['audio_file'] as String,
     );
   }
+
+  Future<Set<int>> getAvailableDifficulties() async {
+    final db = await openDatabase();
+    final result = db.select('SELECT DISTINCT difficulty FROM SENTENCE');
+    db.close();
+    return result.map((row) => row['difficulty'] as int).toSet();
+  }
 }

@@ -64,7 +64,7 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
   @override
   void initState() {
     super.initState();
-    _loadMoreItems(ref.read(settingsProvider).hskLevel); // Initial load
+    _loadMoreItems(ref.read(settingsProvider).difficulties); // Initial load
   }
 
   @override
@@ -77,7 +77,7 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
   Widget build(BuildContext context) {
     final hskLevels = ref
         .watch(settingsProvider)
-        .hskLevel; // Rebuild when HSK levels change
+        .difficulties; // Rebuild when HSK levels change
     return PageView.builder(
       controller: _pageController,
       scrollDirection: Axis.vertical,
