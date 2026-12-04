@@ -9,6 +9,53 @@ part of 'settings.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(sharedPreferences)
+final sharedPreferencesProvider = SharedPreferencesProvider._();
+
+final class SharedPreferencesProvider
+    extends
+        $FunctionalProvider<
+          SharedPreferences,
+          SharedPreferences,
+          SharedPreferences
+        >
+    with $Provider<SharedPreferences> {
+  SharedPreferencesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sharedPreferencesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sharedPreferencesHash();
+
+  @$internal
+  @override
+  $ProviderElement<SharedPreferences> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  SharedPreferences create(Ref ref) {
+    return sharedPreferences(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SharedPreferences value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SharedPreferences>(value),
+    );
+  }
+}
+
+String _$sharedPreferencesHash() => r'b995ed7d550c442d8014336752b962a58c221dc5';
+
 @ProviderFor(Settings)
 final settingsProvider = SettingsProvider._();
 
@@ -19,7 +66,7 @@ final class SettingsProvider extends $NotifierProvider<Settings, SettingsData> {
         argument: null,
         retry: null,
         name: r'settingsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -40,7 +87,7 @@ final class SettingsProvider extends $NotifierProvider<Settings, SettingsData> {
   }
 }
 
-String _$settingsHash() => r'89710aec9040ad80443652f2c19fb17dc78b7be6';
+String _$settingsHash() => r'6352e337bd10a8f53ccc8560f4057e37ed21b268';
 
 abstract class _$Settings extends $Notifier<SettingsData> {
   SettingsData build();

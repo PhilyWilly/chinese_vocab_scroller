@@ -1,3 +1,4 @@
+import 'package:chinese_vocab_scroller/data/settings.dart';
 import 'package:chinese_vocab_scroller/pages/debug_page.dart';
 import 'package:chinese_vocab_scroller/pages/homescreen.dart';
 import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
@@ -8,25 +9,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:shared_preferences/shared_preferences.dart';
 
 const bool debugMode = false; // Set to true to enable debug features
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
   await SoundManager().init();
   await Hive.initFlutter();
   // Hive.registerAdapter(NoteAdapter());
   await VocabConnectorManager().setup();
-  runApp(MyApp());
+  runApp(MyApp(prefs: prefs));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.prefs});
+
+  final SharedPreferences prefs;
 
   @override
   Widget build(BuildContext context) {
     final theme = getTheme(context);
     return ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         color: theme.colors.background,
