@@ -20,9 +20,12 @@ CACHE_IMMUTABLE = "public, max-age=31536000, immutable"
 CACHE_SHORT = "public, max-age=60"
 HASHED_NAME = re.compile(r"^[0-9a-f]{64}\.[a-z0-9]+$")
 
+def is_hashed_name(file_name: str) -> bool:
+    return bool(HASHED_NAME.match(file_name))
+
 def cache_control_for(file_name: str) -> str:
     # Only content-hashed names may be cached forever.
-    return CACHE_IMMUTABLE if HASHED_NAME.match(file_name) else CACHE_SHORT
+    return CACHE_IMMUTABLE if is_hashed_name(file_name) else CACHE_SHORT
 
 
 def content_type_for(file_name: str) -> str:
@@ -94,8 +97,9 @@ def upload_to_cloudflare():
         content_type = content_type_for(file_path.name)
 
         head = get_head(s3, key)
+        meta_data = not is_hashed_name(file_path.name)
 
-        if head is None:
+        if meta_data or head is None:
             s3.upload_file(
                 str(file_path), 
                 BUCKET_NAME, 

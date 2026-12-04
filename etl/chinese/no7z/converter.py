@@ -56,7 +56,7 @@ def create_manifest():
             relative_path = file_path.relative_to(OUTPUT_PATH)
             manifest.append(str(relative_path))
     manifest.sort()
-    manifest_path = OUTPUT_PATH / "manifest.txt"
+    manifest_path = OUTPUT_PATH / "files.txt"
     with open(manifest_path, "w") as f:
         for item in manifest:
             f.write(f"{item}\n")
