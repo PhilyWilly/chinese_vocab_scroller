@@ -1,5 +1,5 @@
 import 'package:audio_session/audio_session.dart';
-import 'package:chinese_vocab_scroller/hf/hf_handler.dart';
+import 'package:chinese_vocab_scroller/vocabs/vocab_connector_manager.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 class SoundManager {
@@ -38,7 +38,9 @@ class SoundManager {
   }
 
   void addSound(String id, String assetPath) async {
-    final f = await HfHandler().getAudioFilePath(assetPath);
+    final f = await VocabConnectorManager().currentVocabConnector!.getAudioFile(
+      assetPath,
+    );
     if (!f.existsSync()) {
       print('File does not exist: ${f.path}');
       return;

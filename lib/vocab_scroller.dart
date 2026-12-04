@@ -1,7 +1,9 @@
-import 'package:chinese_vocab_scroller/data/map_data.dart';
 import 'package:chinese_vocab_scroller/data/settings.dart';
+import 'package:chinese_vocab_scroller/vocabs/vocab_connector.dart';
 import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:chinese_vocab_scroller/vocab_tile.dart';
+import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
+import 'package:chinese_vocab_scroller/vocabs/vocab_connector_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +22,8 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
   final PageController _pageController = PageController();
   final List<String> _items = [];
   bool _isFetchingMore = false;
+  VocabConnector? get _vocabConnector =>
+      VocabConnectorManager().currentVocabConnector;
 
   void _onPageChanged(int index, Set<int> hskLevels) {
     // 1. Preload ahead (e.g., initialize video/media for index + 1 and index + 2)
@@ -50,6 +54,13 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
     });
   }
 
+  Future<List<String>> randomVocabIds(Set<int> hskLevels, int count) async {
+    final ids = await Sqlite3Connector(_vocabConnector!.dbFilePath)
+        .getDifficultyIds(hskLevels);
+    ids.shuffle();
+    return ids.take(count).map((id) => id.toString()).toList();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -77,30 +88,4 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
       },
     );
   }
-}
-
-Future<List<String>> randomVocabIds(Set<int> hskLevels, int count) async {
-  final List<String> allIds = [];
-  for (final level in hskLevels) {
-    final ids = MapData.hskLevelMap[level] ?? [];
-    allIds.addAll(ids);
-  }
-  allIds.shuffle();
-  final List<String> result = allIds.take(count).toList();
-  for (final id in result) {
-    final vocabData = await VocabTileData.fromIdMap(id);
-    if (vocabData == null) {
-      print('No vocab data found for id: $id');
-      continue;
-    }
-    final String? normalSound = vocabData.audioNormal;
-    final String? slowedSound = vocabData.audioSlow;
-    if (normalSound != null) {
-      SoundManager().addSound(normalSound, normalSound);
-    }
-    if (slowedSound != null) {
-      SoundManager().addSound(slowedSound, slowedSound);
-    }
-  }
-  return result;
 }
