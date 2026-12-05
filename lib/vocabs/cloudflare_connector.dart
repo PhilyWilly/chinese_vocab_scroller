@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
@@ -19,15 +20,24 @@ class CloudflareConnector {
   // Just write the file path. Not file name. You'll get the file.
   Future<File> downloadFile(String path) async {
     final url = '$hostname/$path';
-    final response = await http.get(Uri.parse(url));
-    if (response.statusCode == 200) {
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File('${dir.path}/$path');
+    try {
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode != 200) {
+        throw Exception('Failed to download file from $url');
+      }
       final bytes = response.bodyBytes;
-      final dir = await getApplicationDocumentsDirectory();
       final file = File('${dir.path}/$path');
       await file.writeAsBytes(bytes);
+      print('Downloaded file from $url to ${file.path}');
       return file;
-    } else {
-      throw Exception('Failed to download file from $url');
+    } catch (e) {
+      if (await file.exists()) {
+        await file.delete();
+      }
+      print('Error downloading file from $url: $e');
+      rethrow;
     }
   }
 

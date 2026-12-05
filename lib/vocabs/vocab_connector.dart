@@ -114,11 +114,11 @@ class VocabConnector {
   }
 
   Future<void> _getSchemaFile() async {
-    _getFile(schemaFileName);
+    await _getFile(schemaFileName);
   }
 
   Future<void> _getDbFile() async {
-    _getFile(dbFileName);
+    await _getFile(dbFileName);
   }
 
   Future<void> _getEveryAudioFile() async {
@@ -147,7 +147,7 @@ class VocabConnector {
         fileName,
         FileState.downloading,
       );
-
+      print('Downloading $fileName from server...');
       final downloadedFile = await _cloudflareConnector.downloadFile(
         '$vocabPath/$fileName',
       );
