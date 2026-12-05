@@ -26,9 +26,6 @@ class SettingsPage extends ConsumerWidget {
       if (settings.showPinyin) 'showPinyin',
       if (settings.hideTranslation) 'hideTranslation',
     };
-    print('Current HSK Levels: $hskLevels');
-    print('Current Show Pinyin: ${settings.showPinyin}');
-    print('Current Hide Translation: ${settings.hideTranslation}');
     return FTheme(
       data: getTheme(context),
       child: FScaffold(
@@ -73,7 +70,6 @@ class SettingsPage extends ConsumerWidget {
                       ref
                           .read(settingsProvider.notifier)
                           .updateHSKSet(newValue);
-                      print('Saved HSK Levels: $newValue');
                     },
                   ),
                   menu: asyncSnapshot.data!.map((level) {
@@ -97,12 +93,6 @@ class SettingsPage extends ConsumerWidget {
                       .updateHideTranslation(
                         newValues.contains('hideTranslation'),
                       );
-                  print(
-                    'Saved Show Pinyin: ${newValues.contains('showPinyin')}',
-                  );
-                  print(
-                    'Saved Hide Translation: ${newValues.contains('hideTranslation')}',
-                  );
                 },
               ),
               children: [
@@ -112,6 +102,25 @@ class SettingsPage extends ConsumerWidget {
                   value: 'hideTranslation',
                 ),
               ],
+            ),
+            FCard(
+              child: FItemGroup(
+                children: [
+                  FItem(
+                    prefix: const Icon(FLucideIcons.user),
+                    title: const Text('Personalization'),
+                    suffix: const Icon(FLucideIcons.chevronRight),
+                    onPress: () {},
+                  ),
+                  FItem(
+                    prefix: const Icon(FLucideIcons.wifi),
+                    title: const Text('WiFi'),
+                    details: const Text('Duobase (5G)'),
+                    suffix: const Icon(FLucideIcons.chevronRight),
+                    onPress: () {},
+                  ),
+                ],
+              ),
             ),
           ],
         ),

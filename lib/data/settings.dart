@@ -26,7 +26,6 @@ class Settings extends _$Settings {
   }
 
   void updateHSKSet(Set<int> newSet) {
-    print('Updating HSK Levels to: $newSet');
     state = state.copyWith(difficulties: Set<int>.from(newSet));
     _prefs.setStringList(
       _kDifficulties,
@@ -35,13 +34,11 @@ class Settings extends _$Settings {
   }
 
   void updateShowPinyin(bool newValue) {
-    print('Updating showPinyin to: $newValue');
     state = state.copyWith(showPinyin: newValue);
     _prefs.setBool(_kShowPinyin, newValue);
   }
 
   void updateHideTranslation(bool newValue) {
-    print('Updating hideTranslation to: $newValue');
     state = state.copyWith(hideTranslation: newValue);
     _prefs.setBool(_kHideTranslation, newValue);
   }

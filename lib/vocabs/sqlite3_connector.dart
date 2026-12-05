@@ -10,9 +10,7 @@ class Sqlite3Connector {
     return '${dir.path}/$dbPath';
   }
 
-  Sqlite3Connector(this.dbPath) {
-    print('Sqlite3Connector initialized with dbPath: $dbPath');
-  }
+  Sqlite3Connector(this.dbPath);
 
   Future<Database> openDatabase() async {
     final path = await _dbPath();
