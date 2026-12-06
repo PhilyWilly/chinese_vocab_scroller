@@ -3,7 +3,7 @@ import 'package:chinese_vocab_scroller/pages/debug_page.dart';
 import 'package:chinese_vocab_scroller/pages/homescreen.dart';
 import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:chinese_vocab_scroller/theme.dart';
-import 'package:chinese_vocab_scroller/vocabs/vocab_connector_manager.dart';
+import 'package:chinese_vocab_scroller/data/connector_manager.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -15,12 +15,24 @@ const bool debugMode = false; // Set to true to enable debug features
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final prefs = await SharedPreferences.getInstance();
-  await SoundManager().init();
   await Hive.initFlutter();
-  // Hive.registerAdapter(NoteAdapter());
-  await VocabConnectorManager().setup();
-  runApp(MyApp(prefs: prefs));
+  await SoundManager().init();
+  final prefs = await SharedPreferences.getInstance();
+  final container = ProviderContainer(
+    overrides: [
+      sharedSettingsProvider.overrideWithValue(prefs),
+      sharedConnectorsProvider.overrideWithValue(prefs),
+    ],
+  );
+
+  await container.read(connectorManagerProvider.notifier).setup();
+
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: MyApp(prefs: prefs),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -31,15 +43,12 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = getTheme(context);
-    return ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        color: theme.colors.background,
-        home: FTheme(
-          data: theme,
-          child: debugMode ? const DebugPage() : const Homescreen(),
-        ),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      color: theme.colors.background,
+      home: FTheme(
+        data: theme,
+        child: debugMode ? const DebugPage() : const Homescreen(),
       ),
     );
   }

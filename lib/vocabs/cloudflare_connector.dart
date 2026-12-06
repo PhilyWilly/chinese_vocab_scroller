@@ -49,7 +49,7 @@ class CloudflareConnector {
       if (line.trim().isEmpty) continue;
       final parts = line.split('|');
       if (parts.length == 2) {
-        courseList[parts[0].trim()] = parts[1].trim();
+        courseList[parts[1].trim()] = parts[0].trim();
       }
     }
     return courseList;

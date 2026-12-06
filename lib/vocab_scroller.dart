@@ -3,7 +3,7 @@ import 'package:chinese_vocab_scroller/vocabs/vocab_connector.dart';
 import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:chinese_vocab_scroller/vocab_tile.dart';
 import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
-import 'package:chinese_vocab_scroller/vocabs/vocab_connector_manager.dart';
+import 'package:chinese_vocab_scroller/data/connector_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +23,7 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
   final List<String> _items = [];
   bool _isFetchingMore = false;
   VocabConnector? get _vocabConnector =>
-      VocabConnectorManager().currentVocabConnector;
+      ref.watch(connectorManagerProvider).currentVocabConnector;
 
   void _onPageChanged(int index, Set<int> hskLevels) {
     // 1. Preload ahead (e.g., initialize video/media for index + 1 and index + 2)
@@ -62,12 +62,6 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    _loadMoreItems(ref.read(settingsProvider).difficulties); // Initial load
-  }
-
-  @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
@@ -75,9 +69,31 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
 
   @override
   Widget build(BuildContext context) {
-    final hskLevels = ref
-        .watch(settingsProvider)
-        .difficulties; // Rebuild when HSK levels change
+    final provider = ref.watch(connectorManagerProvider);
+
+    final currentConnector = provider.currentVocabConnector;
+    if (currentConnector == null) {
+      return const Center(
+        child: SizedBox(
+          width: 200,
+          child: Text(
+            'No course selected. Please select a course in settings.',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
+    final currenctConnectorSettings = provider.vocabConnectorSettingsByPath(
+      currentConnector.vocabPath,
+    );
+    final hskLevels =
+        currenctConnectorSettings!.difficulty; // Rebuild when HSK levels change
+
+    if (_items.isEmpty) {
+      _loadMoreItems(hskLevels);
+    }
+
     return PageView.builder(
       controller: _pageController,
       scrollDirection: Axis.vertical,

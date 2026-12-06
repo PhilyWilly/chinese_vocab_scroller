@@ -8,14 +8,22 @@ const String schemaFileName = 'schema.json.zst';
 class VocabConnector {
   final CloudflareConnector _cloudflareConnector = CloudflareConnector();
   final LocalStorageConnector _localStorageConnector;
+
+  bool setupDone = false;
+
   final String vocabPath; // Never ends with a slash, e.g., "chinese/no7z"
   String get url => 'https://vocab-data.davidwesch.de/$vocabPath';
-  late final List<String> serverFileNames;
+  String get dbFilePath => '$vocabPath/$dbFileName';
+
   String get dbFileName => serverFileNames.firstWhere(
     (file) => file.endsWith('.db'),
     orElse: () => '',
   );
-  String get dbFilePath => '$vocabPath/$dbFileName';
+
+  late final List<String> serverFileNames;
+
+  Future<SyncState> get syncState => _localStorageConnector.getSyncState();
+  Set<int> get difficulty => _localStorageConnector.getDifficulty();
 
   VocabConnector(String path)
     : vocabPath = path.endsWith('/')
@@ -24,18 +32,16 @@ class VocabConnector {
       _localStorageConnector = LocalStorageConnector(path);
 
   Future<void> setup() async {
+    if (setupDone) return;
     await _localStorageConnector.setup();
     serverFileNames = await _listServerFiles();
-    final SyncState syncState = await _localStorageConnector.readSyncState();
-    if (syncState == SyncState.syncNothing) {
-      await setSyncState(SyncState.syncDb);
-    } else {
-      await setSyncState(syncState);
-    }
+    final SyncState syncState = await _localStorageConnector.getSyncState();
+    await setSyncState(syncState);
     print("Server files: $serverFileNames");
     print(
       "All files in directory: ${await _localStorageConnector.listFiles()}",
     );
+    setupDone = true;
   }
 
   Future<void> setSyncState(SyncState state) async {
@@ -56,7 +62,7 @@ class VocabConnector {
   }
 
   Future<File> getDatabaseFile() async {
-    final syncState = await _localStorageConnector.readSyncState();
+    final syncState = await _localStorageConnector.getSyncState();
     if (syncState == SyncState.syncNothing) {
       throw Exception(
         'Database file is not synced. Please sync the database first.',
@@ -70,7 +76,7 @@ class VocabConnector {
   }
 
   Future<File> getAudioFile(String filePath) async {
-    final syncState = await _localStorageConnector.readSyncState();
+    final syncState = await _localStorageConnector.getSyncState();
     switch (syncState) {
       case SyncState.syncNothing:
         throw Exception(

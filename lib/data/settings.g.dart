@@ -9,10 +9,10 @@ part of 'settings.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(sharedPreferences)
-final sharedPreferencesProvider = SharedPreferencesProvider._();
+@ProviderFor(sharedSettings)
+final sharedSettingsProvider = SharedSettingsProvider._();
 
-final class SharedPreferencesProvider
+final class SharedSettingsProvider
     extends
         $FunctionalProvider<
           SharedPreferences,
@@ -20,19 +20,19 @@ final class SharedPreferencesProvider
           SharedPreferences
         >
     with $Provider<SharedPreferences> {
-  SharedPreferencesProvider._()
+  SharedSettingsProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'sharedPreferencesProvider',
+        name: r'sharedSettingsProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$sharedPreferencesHash();
+  String debugGetCreateSourceHash() => _$sharedSettingsHash();
 
   @$internal
   @override
@@ -42,7 +42,7 @@ final class SharedPreferencesProvider
 
   @override
   SharedPreferences create(Ref ref) {
-    return sharedPreferences(ref);
+    return sharedSettings(ref);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -54,7 +54,7 @@ final class SharedPreferencesProvider
   }
 }
 
-String _$sharedPreferencesHash() => r'b995ed7d550c442d8014336752b962a58c221dc5';
+String _$sharedSettingsHash() => r'10f27748f50f4a8f904562084a584d8a5a1e35e6';
 
 @ProviderFor(Settings)
 final settingsProvider = SettingsProvider._();
@@ -87,7 +87,7 @@ final class SettingsProvider extends $NotifierProvider<Settings, SettingsData> {
   }
 }
 
-String _$settingsHash() => r'6352e337bd10a8f53ccc8560f4057e37ed21b268';
+String _$settingsHash() => r'b06c1d3f3a2561ab339b72da3619a3ccec695200';
 
 abstract class _$Settings extends $Notifier<SettingsData> {
   SettingsData build();

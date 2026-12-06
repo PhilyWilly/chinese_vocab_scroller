@@ -2,13 +2,12 @@ import 'package:chinese_vocab_scroller/data/settings.dart';
 import 'package:chinese_vocab_scroller/helper/spoiler.dart';
 import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
-import 'package:chinese_vocab_scroller/vocabs/vocab_connector_manager.dart';
+import 'package:chinese_vocab_scroller/data/connector_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sqlite3/unstable/ffi_bindings.dart';
 
 class VocabWordData {
   final String word;
@@ -44,15 +43,16 @@ class VocabSentenceData {
   });
 }
 
-class VocabTile extends StatelessWidget {
+class VocabTile extends ConsumerWidget {
   const new({super.key, required this.id});
 
   final String id;
 
-  Future<VocabSentenceData?> get _dataFuture async {
-    final sqliteConnector = Sqlite3Connector(
-      VocabConnectorManager().currentVocabConnector!.dbFilePath,
-    );
+  Future<VocabSentenceData?> _dataFuture(WidgetRef ref) async {
+    final currentConnector = ref
+        .watch(connectorManagerProvider)
+        .currentVocabConnector;
+    final sqliteConnector = Sqlite3Connector(currentConnector!.dbFilePath);
     return sqliteConnector.getSentenceData(int.parse(id));
   }
 
@@ -65,9 +65,9 @@ class VocabTile extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return FutureBuilder(
-      future: _dataFuture,
+      future: _dataFuture(ref),
       builder: (context, asyncSnapshot) {
         if (asyncSnapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: FCircularProgress());

@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 
 const String defaultStateFileContent = '{}';
 const String hiveFileName = 'local_storage_connector_state';
+const Set<int> defaultDifficulty = {1};
 
 enum FileState {
   noEntry("no_entry"),
@@ -46,6 +47,17 @@ enum SyncState {
     }
     return SyncState.syncNothing;
   }
+
+  String displayName() {
+    switch (this) {
+      case SyncState.syncNothing:
+        return 'Not Usable';
+      case SyncState.syncDb:
+        return 'Usable';
+      case SyncState.syncAll:
+        return 'Downloaded';
+    }
+  }
 }
 
 class LocalStorageConnector {
@@ -86,7 +98,11 @@ class LocalStorageConnector {
     return FileState.noEntry;
   }
 
-  Future<SyncState> readSyncState() async {
+  Future<void> setSyncState(SyncState state) async {
+    storageBox.put('syncState', state.key);
+  }
+
+  Future<SyncState> getSyncState() async {
     final state = storageBox.get('syncState');
     if (state is String) {
       return SyncState.fromString(state);
@@ -97,8 +113,26 @@ class LocalStorageConnector {
     return SyncState.syncNothing;
   }
 
-  Future<void> setSyncState(SyncState state) async {
-    storageBox.put('syncState', state.key);
+  Future<void> setDifficulty(Set<int> difficulty) async {
+    storageBox.put('difficulty', difficulty);
+  }
+
+  Set<int> getDifficulty() {
+    final difficulty = storageBox.get('difficulty');
+    if (difficulty is Set<int>) {
+      return difficulty;
+    }
+    return defaultDifficulty; // Default difficulty
+  }
+
+  Future<File?> getFile(String fileName) async {
+    await setup();
+    final filePath = await _path();
+    final file = File('$filePath/$fileName');
+    if (await file.exists()) {
+      return file;
+    }
+    return null;
   }
 
   Future<List<String>> listFiles() async {
@@ -114,16 +148,6 @@ class LocalStorageConnector {
         })
         .where((fileName) => !fileName.contains(hiveFileName))
         .toList();
-  }
-
-  Future<File?> getFile(String fileName) async {
-    await setup();
-    final filePath = await _path();
-    final file = File('$filePath/$fileName');
-    if (await file.exists()) {
-      return file;
-    }
-    return null;
   }
 
   Future<void> deleteFile(String fileName) async {
