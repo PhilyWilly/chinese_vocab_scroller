@@ -1,6 +1,7 @@
 import 'package:chinese_vocab_scroller/data/settings.dart';
 import 'package:chinese_vocab_scroller/theme.dart';
 import 'package:chinese_vocab_scroller/data/connector_manager.dart';
+import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,7 +42,7 @@ class SettingsPage extends StatelessWidget {
                 color: context.theme.colors.primaryForeground,
               ),
             ),
-            VocabConnectorSettings(),
+            ConnectorSettings(),
           ],
         ),
       ),
@@ -49,7 +50,7 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
-class VocabConnectorSettings extends ConsumerWidget {
+class ConnectorSettings extends ConsumerWidget {
   const new({super.key});
 
   @override
@@ -62,75 +63,131 @@ class VocabConnectorSettings extends ConsumerWidget {
     return Column(
       spacing: 8.0,
       children: connectorSettings.map((connector) {
-        return FCard(
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      connector.courseName,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Spacer(),
-                    FRadio(
-                      value:
-                          ref.watch(connectorManagerProvider).currentCourse ==
-                          connector.path,
-                      onChange: (value) {
-                        ref
-                            .read(connectorManagerProvider.notifier)
-                            .setCurrentCourse(connector.path);
-                      },
-                    ),
-                  ],
-                ),
-                SizedBox(height: 8),
-                FTabs(
-                  control: .managed(
-                    initial: switch (ref
-                        .watch(connectorManagerProvider)
-                        .currentVocabConnectorSettings
-                        ?.syncState) {
-                      SyncState.syncNothing => 0,
-                      SyncState.syncDb => 1,
-                      SyncState.syncAll => 2,
-                      _ => 0,
-                    },
-                  ),
-                  onPress: (int index) {
-                    print(
-                      'Selected tab index: $index for connector: ${connector.path}',
-                    );
-                    final syncState = switch (index) {
-                      0 => SyncState.syncNothing,
-                      1 => SyncState.syncDb,
-                      2 => SyncState.syncAll,
-                      _ => SyncState.syncNothing,
-                    };
-                    ref
-                        .read(connectorManagerProvider.notifier)
-                        .setSyncState(connector.path, syncState);
-                  },
-                  children: [
-                    FTabEntry(label: Text('No Sync'), child: SizedBox.shrink()),
-                    FTabEntry(label: Text('DB Sync'), child: SizedBox.shrink()),
-                    FTabEntry(
-                      label: Text('Audio Sync'),
-                      child: SizedBox.shrink(),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+        return _VocabConnectorSettingWidget(
+          connector,
+          onDifficultyChange: (difficulty) => ref
+              .read(connectorManagerProvider.notifier)
+              .setDifficulty(connector.path, difficulty),
+          onSelect: () => ref
+              .read(connectorManagerProvider.notifier)
+              .setCurrentCourse(connector.path),
+          isCurrentCourse:
+              ref.watch(connectorManagerProvider).currentCourse ==
+              connector.path,
+          onSyncStateChange: (syncState) => ref
+              .read(connectorManagerProvider.notifier)
+              .setSyncState(connector.path, syncState),
         );
       }).toList(),
+    );
+  }
+}
+
+class _VocabConnectorSettingWidget extends StatelessWidget {
+  const new(
+    this.settings, {
+    required this.isCurrentCourse,
+    required this.onSelect,
+    required this.onSyncStateChange,
+    required this.onDifficultyChange,
+  });
+
+  final VocabConnectorSettings settings;
+
+  final bool isCurrentCourse;
+  final VoidCallback onSelect;
+  final void Function(SyncState state) onSyncStateChange;
+  final void Function(Set<int> difficulty) onDifficultyChange;
+
+  Sqlite3Connector get _sqliteConnector =>
+      Sqlite3Connector(settings.connector.dbFilePath);
+
+  bool get isSyncEnabled =>
+      settings.syncState == SyncState.syncDb ||
+      settings.syncState == SyncState.syncAll;
+
+  bool get hasMultipleDifficulties => availableDifficulties.length > 1;
+
+  Set<int> get selectedDifficulties => settings.difficulty;
+  Set<int> get availableDifficulties =>
+      _sqliteConnector.getAvailableDifficulties();
+
+  @override
+  Widget build(BuildContext context) {
+    return FCard(
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  settings.courseName,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Spacer(),
+                FRadio(value: isCurrentCourse, onChange: (value) => onSelect()),
+              ],
+            ),
+            SizedBox(height: 8),
+            FTabs(
+              control: .managed(
+                initial: switch (settings.syncState) {
+                  SyncState.syncNothing => 0,
+                  SyncState.syncDb => 1,
+                  SyncState.syncAll => 2,
+                },
+              ),
+              onPress: (int index) {
+                print(
+                  'Selected tab index: $index for connector: ${settings.path}',
+                );
+                final syncState = switch (index) {
+                  0 => SyncState.syncNothing,
+                  1 => SyncState.syncDb,
+                  2 => SyncState.syncAll,
+                  _ => SyncState.syncNothing,
+                };
+                onSyncStateChange(syncState);
+              },
+              children: [
+                FTabEntry(label: Text('No Sync'), child: SizedBox.shrink()),
+                FTabEntry(label: Text('DB Sync'), child: SizedBox.shrink()),
+                FTabEntry(label: Text('Audio Sync'), child: SizedBox.shrink()),
+              ],
+            ),
+            if (isSyncEnabled && hasMultipleDifficulties)
+              FSelectMenuTile(
+                title: Text("HSK-Level"),
+                details: Text(
+                  selectedDifficulties.isEmpty
+                      ? "None"
+                      : selectedDifficulties
+                            .map((e) => e.toString())
+                            .join(', '),
+                ),
+                autoHide: false,
+                selectControl: FMultiValueControl.managed(
+                  initial: selectedDifficulties,
+                  onChange: (newValues) {
+                    onDifficultyChange(newValues);
+                  },
+                ),
+                menu: [
+                  for (var value in availableDifficulties)
+                    FSelectTile(
+                      title: Text("HSK: ${value.toString()}"),
+                      value: value,
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
