@@ -30,20 +30,22 @@ class SettingsPage extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(
-          spacing: 8.0,
-          children: [
-            AppearanceSettings(),
-            Text(
-              'Vocab Connectors',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: context.theme.colors.primaryForeground,
+        child: SingleChildScrollView(
+          child: Column(
+            spacing: 8.0,
+            children: [
+              AppearanceSettings(),
+              Text(
+                'Vocab Connectors',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: context.theme.colors.primaryForeground,
+                ),
               ),
-            ),
-            ConnectorSettings(),
-          ],
+              ConnectorSettings(),
+            ],
+          ),
         ),
       ),
     );
@@ -166,6 +168,21 @@ class _VocabConnectorSettingWidget extends StatelessWidget {
                 FTabEntry(label: Text('Audio Sync'), child: SizedBox.shrink()),
               ],
             ),
+            if (settings.syncState.isSyncing)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8.0, left: 16.0),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    SizedBox(width: 8),
+                    Text('Syncing...'),
+                  ],
+                ),
+              ),
             if (isSyncEnabled && hasMultipleDifficulties)
               FSelectMenuTile(
                 title: Text("HSK-Level"),
