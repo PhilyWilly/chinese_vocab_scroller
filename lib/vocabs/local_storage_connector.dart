@@ -1,11 +1,10 @@
 import 'dart:io';
 
+import 'package:chinese_vocab_scroller/application_documents_directory.dart';
 import 'package:hive/hive.dart';
-import 'package:path_provider/path_provider.dart';
 
 const String defaultStateFileContent = '{}';
 const String hiveFileName = 'local_storage_connector_state';
-const Set<int> defaultDifficulty = {1};
 
 enum FileState {
   noEntry("no_entry"),
@@ -31,35 +30,6 @@ enum FileState {
   bool get isDownloaded => this == FileState.downloaded;
 }
 
-enum SyncState {
-  syncNothing("sync_nothing"),
-  syncDb("sync_db"),
-  syncAll("sync_all");
-
-  final String key;
-  const SyncState(this.key);
-
-  static SyncState fromString(String value) {
-    for (var state in SyncState.values) {
-      if (state.key == value) {
-        return state;
-      }
-    }
-    return SyncState.syncNothing;
-  }
-
-  String displayName() {
-    switch (this) {
-      case SyncState.syncNothing:
-        return 'Not Usable';
-      case SyncState.syncDb:
-        return 'Usable';
-      case SyncState.syncAll:
-        return 'Downloaded';
-    }
-  }
-}
-
 class LocalStorageConnector {
   final String vocabPath;
   late final Box storageBox;
@@ -67,13 +37,13 @@ class LocalStorageConnector {
 
   LocalStorageConnector(this.vocabPath);
 
-  Future<String> _path() async {
-    final dir = await getApplicationDocumentsDirectory();
+  String get _path {
+    final dir = ApplicationDocumentsDirectory.path;
     return '${dir.path}/$vocabPath';
   }
 
   Future<void> setup() async {
-    final directory = Directory(await _path());
+    final directory = Directory(_path);
     if (!await directory.exists()) {
       await directory.create(recursive: true);
     }
@@ -98,36 +68,9 @@ class LocalStorageConnector {
     return FileState.noEntry;
   }
 
-  Future<void> setSyncState(SyncState state) async {
-    storageBox.put('syncState', state.key);
-  }
-
-  Future<SyncState> getSyncState() async {
-    final state = storageBox.get('syncState');
-    if (state is String) {
-      return SyncState.fromString(state);
-    }
-    if (state is SyncState) {
-      return state;
-    }
-    return SyncState.syncNothing;
-  }
-
-  Future<void> setDifficulty(Set<int> difficulty) async {
-    storageBox.put('difficulty', difficulty);
-  }
-
-  Set<int> getDifficulty() {
-    final difficulty = storageBox.get('difficulty');
-    if (difficulty is Set<int>) {
-      return difficulty;
-    }
-    return defaultDifficulty; // Default difficulty
-  }
-
   Future<File?> getFile(String fileName) async {
     await setup();
-    final filePath = await _path();
+    final filePath = _path;
     final file = File('$filePath/$fileName');
     if (await file.exists()) {
       return file;
@@ -137,7 +80,7 @@ class LocalStorageConnector {
 
   Future<List<String>> listFiles() async {
     await setup();
-    final directory = Directory(await _path());
+    final directory = Directory(_path);
     final files = await directory.list().toList();
     return files
         .whereType<File>()
@@ -155,5 +98,6 @@ class LocalStorageConnector {
     if (file == null) return;
     if (!await file.exists()) return;
     await file.delete();
+    setFileState(file.path, FileState.deleted);
   }
 }

@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:chinese_vocab_scroller/vocabs/cloudflare_connector.dart';
-import 'package:chinese_vocab_scroller/vocabs/local_storage_connector.dart';
 import 'package:chinese_vocab_scroller/vocabs/vocab_connector.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 part 'connector_manager.g.dart';
 
 const courses = 'courses.txt';
+
+const SyncState defaultSyncState = SyncState.syncNothing;
+const Set<int> defaultDifficulty = {1};
 
 @Riverpod(keepAlive: true)
 SharedPreferences sharedConnectors(Ref ref) =>
@@ -30,25 +32,56 @@ class ConnectorManager extends _$ConnectorManager {
 
   Future<void> setup() async {
     if (setupDone) return;
+    print('Setting up ConnectorManager...');
+    await _setupVocabConnectorSettings();
+    _verifyCurrentCourse();
+    setupDone = true;
+  }
+
+  Future<void> _setupVocabConnectorSettings() async {
     final Map<String, String> courseList = await CloudflareConnector()
         .getCourseList();
     final List<VocabConnectorSettings> connectors = [];
-    for (var course in courseList.keys) {
-      print('Setting up VocabConnector for course: $course');
+    for (final String course in courseList.keys) {
+      final VocabConnectorSettings? existingConnector = state
+          .vocabConnectorSettingsByPath(course);
+      if (existingConnector != null) {
+        await existingConnector.connector.setup(existingConnector.syncState);
+        connectors.add(existingConnector);
+        continue;
+      }
       final vocabConnector = VocabConnector(course);
-      await vocabConnector.setup();
+      await vocabConnector.setup(defaultSyncState);
       connectors.add(
         VocabConnectorSettings(
           path: course,
           courseName: courseList[course]!,
           connector: vocabConnector,
-          difficulty: vocabConnector.difficulty,
-          syncState: await vocabConnector.syncState,
+          difficulty: defaultDifficulty,
+          syncState: defaultSyncState,
         ),
       );
     }
     state = state.copyWith(vocabConnectorSettings: connectors);
-    setupDone = true;
+  }
+
+  void _verifyCurrentCourse() {
+    String? currentCourse = state.currentCourse;
+    if (state.currentCourse != null) {
+      try {
+        final currentConnector = state.vocabConnectorSettings.firstWhere(
+          (connector) => connector.path == state.currentCourse,
+        );
+        if (currentConnector.syncState == SyncState.syncNothing) {
+          print('Current course ${currentConnector.path} is not usable.');
+          currentCourse = null;
+        }
+      } catch (e) {
+        print('Current course ${state.currentCourse} not found in connectors.');
+        currentCourse = null;
+      }
+    }
+    state = state.copyWith(currentCourse: currentCourse);
   }
 
   void _saveState() {
@@ -64,6 +97,16 @@ class ConnectorManager extends _$ConnectorManager {
   }
 
   void setCurrentCourse(String course) {
+    final connectorSettings = state.vocabConnectorSettingsByPath(course);
+    final vocabConnector = connectorSettings?.connector;
+    if (vocabConnector == null) {
+      print('No connector found for course: $course');
+      return;
+    }
+    if (connectorSettings?.syncState == SyncState.syncNothing) {
+      print('Cannot set current course to $course because it is not usable.');
+      return;
+    }
     state = state.copyWith(currentCourse: course);
     _saveState();
   }
@@ -102,10 +145,18 @@ class VocabConnectorManagerData {
 
   VocabConnector? get currentVocabConnector {
     if (currentCourse == null) return null;
-    return vocabConnectorSettings
-        .firstWhere((s) => s.path == currentCourse)
-        .connector;
+    try {
+      return vocabConnectorSettings
+          .firstWhere((s) => s.path == currentCourse)
+          .connector;
+    } catch (e) {
+      print('No connector found for path: $currentCourse');
+      return null;
+    }
   }
+
+  List<VocabConnector> get connectors =>
+      vocabConnectorSettings.map((s) => s.connector).toList();
 
   VocabConnectorSettings? get currentVocabConnectorSettings {
     if (currentCourse == null) return null;
@@ -186,7 +237,7 @@ class VocabConnectorSettings {
     return {
       'path': path,
       'difficulty': difficulty.toList(),
-      'syncState': syncState.toString(),
+      'syncState': syncState.key,
       'courseName': courseName,
     };
   }
@@ -199,5 +250,34 @@ class VocabConnectorSettings {
       syncState: SyncState.fromString(json['syncState']),
       courseName: json['courseName'],
     );
+  }
+}
+
+enum SyncState {
+  syncNothing("sync_nothing"),
+  syncDb("sync_db"),
+  syncAll("sync_all");
+
+  final String key;
+  const SyncState(this.key);
+
+  static SyncState fromString(String value) {
+    for (var state in SyncState.values) {
+      if (state.key == value) {
+        return state;
+      }
+    }
+    return SyncState.syncNothing;
+  }
+
+  String displayName() {
+    switch (this) {
+      case SyncState.syncNothing:
+        return 'Not Usable';
+      case SyncState.syncDb:
+        return 'Usable';
+      case SyncState.syncAll:
+        return 'Downloaded';
+    }
   }
 }

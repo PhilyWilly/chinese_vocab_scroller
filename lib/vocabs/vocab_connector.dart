@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:chinese_vocab_scroller/data/connector_manager.dart';
 import 'package:chinese_vocab_scroller/vocabs/cloudflare_connector.dart';
 import 'package:chinese_vocab_scroller/vocabs/local_storage_connector.dart';
 
@@ -22,20 +23,16 @@ class VocabConnector {
 
   late final List<String> serverFileNames;
 
-  Future<SyncState> get syncState => _localStorageConnector.getSyncState();
-  Set<int> get difficulty => _localStorageConnector.getDifficulty();
-
   VocabConnector(String path)
     : vocabPath = path.endsWith('/')
           ? path.split('/').where((e) => e.isNotEmpty).join('/')
           : path,
       _localStorageConnector = LocalStorageConnector(path);
 
-  Future<void> setup() async {
+  Future<void> setup(SyncState syncState) async {
     if (setupDone) return;
     await _localStorageConnector.setup();
     serverFileNames = await _listServerFiles();
-    final SyncState syncState = await _localStorageConnector.getSyncState();
     await setSyncState(syncState);
     print("Server files: $serverFileNames");
     print(
@@ -45,7 +42,6 @@ class VocabConnector {
   }
 
   Future<void> setSyncState(SyncState state) async {
-    await _localStorageConnector.setSyncState(state);
     switch (state) {
       case SyncState.syncNothing:
         await _deleteEveryLocalFile();
@@ -62,12 +58,6 @@ class VocabConnector {
   }
 
   Future<File> getDatabaseFile() async {
-    final syncState = await _localStorageConnector.getSyncState();
-    if (syncState == SyncState.syncNothing) {
-      throw Exception(
-        'Database file is not synced. Please sync the database first.',
-      );
-    }
     final dbFile = await _getFile(dbFileName);
     if (dbFile == null) {
       throw Exception('Database file not found or failed to download.');
@@ -76,23 +66,8 @@ class VocabConnector {
   }
 
   Future<File> getAudioFile(String filePath) async {
-    final syncState = await _localStorageConnector.getSyncState();
-    switch (syncState) {
-      case SyncState.syncNothing:
-        throw Exception(
-          'Audio files are not synced. Please sync the audio files first.',
-        );
-      case SyncState.syncDb:
-        throw Exception(
-          'Audio files are not synced. Please sync the audio files first.',
-        );
-      case SyncState.syncAll:
-        final audioFile = await _getFile(filePath);
-        if (audioFile == null) {
-          throw Exception('Audio file not found or failed to download.');
-        }
-        return audioFile;
-    }
+    throw Exception('Not Implemented yet...');
+    // TODO
   }
 
   Future<File> _getAudioFromServer(String filePath) async {

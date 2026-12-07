@@ -1,24 +1,32 @@
+import 'dart:io';
+
+import 'package:chinese_vocab_scroller/application_documents_directory.dart';
 import 'package:chinese_vocab_scroller/vocab_tile.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 class Sqlite3Connector {
   final String dbPath;
 
-  Future<String> _dbPath() async {
-    final dir = await getApplicationDocumentsDirectory();
+  String get _dbPath {
+    final dir = ApplicationDocumentsDirectory.path;
     return '${dir.path}/$dbPath';
   }
 
   Sqlite3Connector(this.dbPath);
 
-  Future<Database> openDatabase() async {
-    final path = await _dbPath();
+  bool get dbFileExists => File(_dbPath).existsSync();
+
+  Database openDatabase() {
+    final path = _dbPath;
+    print('Opening SQLite database at: $path');
+    if (!dbFileExists) {
+      throw Exception('Database file does not exist at path: $path');
+    }
     return sqlite3.open(path);
   }
 
-  Future<String> getAudioPath(int id) async {
-    final db = await openDatabase();
+  String getAudioPath(int id) {
+    final db = openDatabase();
     final result = db.select('SELECT audio_file FROM SENTENCE WHERE id = ?', [
       id,
     ]);
@@ -30,8 +38,8 @@ class Sqlite3Connector {
     }
   }
 
-  Future<List<int>> getDifficultyIds(Set<int> difficulties) async {
-    final db = await openDatabase();
+  List<int> getDifficultyIds(Set<int> difficulties) {
+    final db = openDatabase();
     final placeholders = List.filled(difficulties.length, '?').join(',');
     final result = db.select(
       'SELECT id FROM SENTENCE WHERE difficulty IN ($placeholders)',
@@ -41,8 +49,8 @@ class Sqlite3Connector {
     return result.map((row) => row['id'] as int).toList();
   }
 
-  Future<VocabSentenceData> getSentenceData(int id) async {
-    final db = await openDatabase();
+  VocabSentenceData getSentenceData(int id) {
+    final db = openDatabase();
     final result = db.select(
       'SELECT id, difficulty, topic, sentence, latin, translation, audio_file FROM SENTENCE WHERE id = ?',
       [id],
@@ -78,8 +86,8 @@ class Sqlite3Connector {
     );
   }
 
-  Future<Set<int>> getAvailableDifficulties() async {
-    final db = await openDatabase();
+  Set<int> getAvailableDifficulties() {
+    final db = openDatabase();
     final result = db.select('SELECT DISTINCT difficulty FROM SENTENCE');
     db.close();
     return result.map((row) => row['difficulty'] as int).toSet();

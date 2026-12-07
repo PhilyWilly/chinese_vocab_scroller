@@ -48,7 +48,7 @@ class VocabTile extends ConsumerWidget {
 
   final String id;
 
-  Future<VocabSentenceData?> _dataFuture(WidgetRef ref) async {
+  VocabSentenceData? _data(WidgetRef ref) {
     final currentConnector = ref
         .watch(connectorManagerProvider)
         .currentVocabConnector;
@@ -66,28 +66,17 @@ class VocabTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return FutureBuilder(
-      future: _dataFuture(ref),
-      builder: (context, asyncSnapshot) {
-        if (asyncSnapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: FCircularProgress());
-        } else if (asyncSnapshot.hasError) {
-          return Center(child: Text('Error: ${asyncSnapshot.error}'));
-        } else if (asyncSnapshot.hasData) {
-          final VocabSentenceData data = asyncSnapshot.data!;
-          print('Dataset for id $id: ${data.difficulty}');
-          _playAudio(data.audio);
-          return Padding(
-            padding: const EdgeInsets.all(8.0)
-                .add(const EdgeInsets.only(bottom: 128.0)),
-            child: _VocabTileWidget(
-              data: data,
-              onPlayNormal: () => _playAudio(data.audio),
-            ),
-          );
-        }
-        return const Placeholder();
-      },
+    final VocabSentenceData? data = _data(ref);
+    if (data == null) {
+      return const Center(child: Text('No data available for this entry.'));
+    }
+    return Padding(
+      padding: const EdgeInsets.all(8.0)
+          .add(const EdgeInsets.only(bottom: 128.0)),
+      child: _VocabTileWidget(
+        data: data,
+        onPlayNormal: () => _playAudio(data.audio),
+      ),
     );
   }
 }

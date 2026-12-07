@@ -1,5 +1,4 @@
 import 'package:audio_session/audio_session.dart';
-import 'package:chinese_vocab_scroller/data/connector_manager.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 class SoundManager {

@@ -88,7 +88,7 @@ final class ConnectorManagerProvider
   }
 }
 
-String _$connectorManagerHash() => r'0c92ab70d00e93f750931f745b61fd96a6da2ec7';
+String _$connectorManagerHash() => r'7f6e3d37ea063d30d1c9af19c6468b15c30dbdad';
 
 abstract class _$ConnectorManager extends $Notifier<VocabConnectorManagerData> {
   VocabConnectorManagerData build();

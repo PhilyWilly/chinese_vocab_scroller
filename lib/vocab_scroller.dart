@@ -1,6 +1,4 @@
-import 'package:chinese_vocab_scroller/data/settings.dart';
 import 'package:chinese_vocab_scroller/vocabs/vocab_connector.dart';
-import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:chinese_vocab_scroller/vocab_tile.dart';
 import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
 import 'package:chinese_vocab_scroller/data/connector_manager.dart';
@@ -24,6 +22,9 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
   bool _isFetchingMore = false;
   VocabConnector? get _vocabConnector =>
       ref.watch(connectorManagerProvider).currentVocabConnector;
+  Sqlite3Connector? get _sqliteConnector => _vocabConnector != null
+      ? Sqlite3Connector(_vocabConnector!.dbFilePath)
+      : null;
 
   void _onPageChanged(int index, Set<int> hskLevels) {
     // 1. Preload ahead (e.g., initialize video/media for index + 1 and index + 2)
@@ -44,19 +45,18 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
     }
   }
 
-  Future<void> _loadMoreItems(Set<int> hskLevels) async {
+  void _loadMoreItems(Set<int> hskLevels) {
     print('Loading more items for HSK Levels: $hskLevels');
     setState(() => _isFetchingMore = true);
-    final addingItems = await randomVocabIds(hskLevels, itemsToLoad);
+    final addingItems = randomVocabIds(hskLevels, itemsToLoad);
     setState(() {
       _items.addAll(addingItems);
       _isFetchingMore = false;
     });
   }
 
-  Future<List<String>> randomVocabIds(Set<int> hskLevels, int count) async {
-    final ids = await Sqlite3Connector(_vocabConnector!.dbFilePath)
-        .getDifficultyIds(hskLevels);
+  List<String> randomVocabIds(Set<int> hskLevels, int count) {
+    final ids = _sqliteConnector!.getDifficultyIds(hskLevels);
     ids.shuffle();
     return ids.take(count).map((id) => id.toString()).toList();
   }
@@ -78,6 +78,18 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
           width: 200,
           child: Text(
             'No course selected. Please select a course in settings.',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
+    if (_sqliteConnector == null || !_sqliteConnector!.dbFileExists) {
+      return Center(
+        child: SizedBox(
+          width: 200,
+          child: Text(
+            'Database file not found for course: ${currentConnector.vocabPath}. Please check your settings.',
             textAlign: TextAlign.center,
           ),
         ),

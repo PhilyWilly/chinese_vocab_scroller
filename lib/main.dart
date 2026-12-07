@@ -1,3 +1,4 @@
+import 'package:chinese_vocab_scroller/application_documents_directory.dart';
 import 'package:chinese_vocab_scroller/data/settings.dart';
 import 'package:chinese_vocab_scroller/pages/debug_page.dart';
 import 'package:chinese_vocab_scroller/pages/homescreen.dart';
@@ -15,6 +16,7 @@ const bool debugMode = false; // Set to true to enable debug features
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ApplicationDocumentsDirectory.ensureInitialized();
   await Hive.initFlutter();
   await SoundManager().init();
   final prefs = await SharedPreferences.getInstance();
