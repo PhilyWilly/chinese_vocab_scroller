@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:chinese_vocab_scroller/vocabs/vocab_connector.dart';
 import 'package:chinese_vocab_scroller/vocab_tile.dart';
 import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
@@ -47,14 +50,30 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
     }
   }
 
-  void _loadMoreItems(Set<int> hskLevels) {
+  void _loadMoreItems(Set<int> hskLevels) async {
     setState(() => _isFetchingMore = true);
-    print('Loading more items for HSK levels: $hskLevels');
     final addingItems = randomVocabIds(hskLevels, itemsToLoad);
     setState(() {
       _items.addAll(addingItems);
       _isFetchingMore = false;
     });
+    for (final id in addingItems) {
+      try {
+        await _getAudioFileForId(id);
+      } catch (e) {
+        print('Error fetching audio for id $id: $e');
+      }
+    }
+  }
+
+  Future<void> _getAudioFileForId(String id) async {
+    final String? audioFileName = _sqliteConnector?.getAudioPath(int.parse(id));
+    if (audioFileName == null) return;
+    final String audioFilePath = audioFileName;
+    final File? audioFile = await _vocabConnector?.getAudioFile(audioFilePath);
+    if (audioFile == null) return;
+    if (!audioFile.existsSync()) return;
+    SoundManager().addSound(audioFileName, audioFile);
   }
 
   List<String> randomVocabIds(Set<int> hskLevels, int count) {
@@ -72,7 +91,6 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
   @override
   Widget build(BuildContext context) {
     final provider = ref.watch(connectorManagerProvider);
-    print('Current course: ${provider.currentCourse}');
 
     final currentConnector = provider.currentVocabConnector;
     if (currentConnector == null) {
@@ -126,9 +144,11 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
     if (_items.isEmpty) {
       _loadMoreItems(hskLevels);
       _loadMoreItems(hskLevels);
-      _pageController.jumpToPage(
-        0,
-      ); // Reset to the first page when items are reloaded
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(
+          0,
+        ); // Reset to the first page when items are reloaded
+      }
     }
 
     return PageView.builder(

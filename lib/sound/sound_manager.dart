@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
@@ -36,17 +38,13 @@ class SoundManager {
     _player.play(_loadedSounds[id]!);
   }
 
-  void addSound(String id, String assetPath) async {
-    return;
-    // final f = await ConnectorManager().currentVocabConnector!.getAudioFile(
-    //   assetPath,
-    // );
-    // if (!f.existsSync()) {
-    //   print('File does not exist: ${f.path}');
-    //   return;
-    // }
-    // final audioSource = await _player.loadFile(f.path);
-    // _loadedSounds[id] = audioSource;
+  void addSound(String id, File file) async {
+    if (!file.existsSync()) {
+      print('File does not exist: ${file.path}');
+      return;
+    }
+    final audioSource = await _player.loadFile(file.path);
+    _loadedSounds[id] = audioSource;
   }
 
   void stopAllSounds() {

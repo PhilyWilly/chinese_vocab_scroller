@@ -92,3 +92,37 @@ class Sqlite3Connector {
     return result.map((row) => row['difficulty'] as int).toSet();
   }
 }
+
+class VocabWordData {
+  final String word;
+  final String? latin;
+  final String translation;
+
+  const VocabWordData({
+    required this.word,
+    required this.latin,
+    required this.translation,
+  });
+}
+
+class VocabSentenceData {
+  final int id;
+  final int difficulty; // 1-6 + 7-9, 0 for non-HSK
+  final String topic; // e.g., "greetings", "food", etc.
+  final String sentence; // Simplified Chinese
+  final String? latin; // Pinyin with tone marks
+  final String translation; // e.g., {"en": "Hello", "es": "Hola"} app is on english. En is almost always present. Don't translate in other languages.
+  final List<VocabWordData> tokens; // List of tokens, each token is a map with keys "word", "pinyin", "gloss_en". Each token of the sentence is present in order.
+  final String audio; // Map of audio files, e.g., {"normal": "path/to/audio_normal.mp3", "slow": "path/to/audio_slow.mp3"}
+
+  VocabSentenceData({
+    required this.id,
+    required this.difficulty,
+    required this.topic,
+    required this.sentence,
+    required this.latin,
+    required this.translation,
+    required this.tokens,
+    required this.audio,
+  });
+}

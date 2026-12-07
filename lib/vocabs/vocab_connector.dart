@@ -1,9 +1,11 @@
 import 'dart:io';
 
+import 'package:chinese_vocab_scroller/application_documents_directory.dart';
 import 'package:chinese_vocab_scroller/data/connector_manager.dart';
 import 'package:chinese_vocab_scroller/vocabs/cloudflare_connector.dart';
 import 'package:chinese_vocab_scroller/vocabs/local_storage_connector.dart';
 import 'package:chinese_vocab_scroller/vocabs/metadata_connector.dart';
+import 'package:http/http.dart' as http;
 
 const String schemaFileName = 'schema.json.zst';
 
@@ -82,15 +84,46 @@ class VocabConnector {
   }
 
   Future<File> getAudioFile(String filePath) async {
-    throw Exception('Not Implemented yet...');
-    // TODO
+    final localAudioFile = await _getAudioFromLocalStorage(filePath);
+    if (localAudioFile != null && localAudioFile.existsSync()) {
+      print('Found audio file in local storage: ${localAudioFile.path}');
+      return localAudioFile;
+    }
+    final cloudAudioFile = await _getAudioFromServer(filePath);
+    if (cloudAudioFile != null && cloudAudioFile.existsSync()) {
+      print('Found audio file in cloud: ${cloudAudioFile.path}');
+      return cloudAudioFile;
+    }
+    print('Audio file not found in local storage or cloud: $filePath');
+    throw Exception('Audio file not found: $filePath');
   }
 
-  Future<File> _getAudioFromServer(String filePath) async {
-    final audioFile = await _cloudflareConnector.downloadFile(
-      '$vocabPath/$filePath',
-    );
-    return audioFile;
+  Future<File?> _getAudioFromServer(String filePath) async {
+    try {
+      final url =
+          "https://huggingface.co/datasets/no7z/hsk-sentences-audio/resolve/main/$filePath?download=true";
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode == 200) {
+        final dir = ApplicationDocumentsDirectory.path;
+        final file = File('${dir.path}/$vocabPath/$filePath');
+        await file.create(recursive: true);
+        await file.writeAsBytes(response.bodyBytes);
+        return file;
+      } else {
+        print(
+          'Failed to download audio file from server: $url, status code: ${response.statusCode}',
+        );
+        return null;
+      }
+    } catch (e) {
+      print('Error downloading audio file from server: $filePath, error: $e');
+      return null;
+    }
+  }
+
+  Future<File?> _getAudioFromLocalStorage(String filePath) async {
+    final localFile = await _localStorageConnector.getFile(filePath);
+    return localFile;
   }
 
   Future<List<String>> _listServerFiles() async {

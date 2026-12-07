@@ -18,7 +18,6 @@ class CloudflareConnector {
     final url = '$hostname/$path';
     try {
       final response = await http.get(Uri.parse(url));
-      print('Fetching data from $url, status code: ${response.statusCode}');
       if (response.statusCode == 200) {
         return response.body;
       } else {
@@ -43,7 +42,6 @@ class CloudflareConnector {
       final bytes = response.bodyBytes;
       final file = File('${dir.path}/$path');
       await file.writeAsBytes(bytes);
-      print('Fetching file from $url to ${file.path}');
       return file;
     } catch (e) {
       if (await file.exists()) {
