@@ -3,6 +3,14 @@ import 'dart:io';
 import 'package:chinese_vocab_scroller/application_documents_directory.dart';
 import 'package:http/http.dart' as http;
 
+const bool productionMode = true;
+const List<String> nonProductionKeywords = [
+  'test',
+  'dev',
+  'debug',
+  'deprecated',
+];
+
 class CloudflareConnector {
   final String hostname = 'https://vocab-data.davidwesch.de';
 
@@ -48,6 +56,19 @@ class CloudflareConnector {
       if (line.trim().isEmpty) continue;
       final parts = line.split('|');
       if (parts.length == 2) {
+        final String courseName = parts[0].trim();
+        final String coursePath = parts[1].trim();
+        if (productionMode &&
+            nonProductionKeywords.any(
+              (keyword) =>
+                  courseName.toLowerCase().contains(keyword) ||
+                  coursePath.toLowerCase().contains(keyword),
+            )) {
+          print(
+            'Skipping non-production course: $courseName at $coursePath (production mode is enabled)',
+          );
+          continue;
+        }
         courseList[parts[1].trim()] = parts[0].trim();
       }
     }
