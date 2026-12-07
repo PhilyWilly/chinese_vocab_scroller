@@ -5,6 +5,7 @@ import 'package:chinese_vocab_scroller/pages/homescreen.dart';
 import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:chinese_vocab_scroller/theme.dart';
 import 'package:chinese_vocab_scroller/data/connector_manager.dart';
+import 'package:chinese_vocab_scroller/vocabs/metadata_connector.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -20,6 +21,8 @@ void main() async {
   await Hive.initFlutter();
   await SoundManager().init();
   final prefs = await SharedPreferences.getInstance();
+  await MetadataConnector()
+      .setup(); // Ensure MetadataConnector is set up before proceeding
   final container = ProviderContainer(
     overrides: [
       sharedSettingsProvider.overrideWithValue(prefs),

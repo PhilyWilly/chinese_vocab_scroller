@@ -16,11 +16,17 @@ class CloudflareConnector {
 
   Future<String> getBody(String path) async {
     final url = '$hostname/$path';
-    final response = await http.get(Uri.parse(url));
-    if (response.statusCode == 200) {
-      return response.body;
-    } else {
-      throw Exception('Failed to load data from $url');
+    try {
+      final response = await http.get(Uri.parse(url));
+      print('Fetching data from $url, status code: ${response.statusCode}');
+      if (response.statusCode == 200) {
+        return response.body;
+      } else {
+        throw Exception('Failed to load data from $url');
+      }
+    } catch (e) {
+      print('Error fetching data from $url: $e');
+      rethrow;
     }
   }
 
@@ -37,7 +43,7 @@ class CloudflareConnector {
       final bytes = response.bodyBytes;
       final file = File('${dir.path}/$path');
       await file.writeAsBytes(bytes);
-      print('Downloaded file from $url to ${file.path}');
+      print('Fetching file from $url to ${file.path}');
       return file;
     } catch (e) {
       if (await file.exists()) {

@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:chinese_vocab_scroller/data/connector_manager.dart';
 import 'package:chinese_vocab_scroller/vocabs/cloudflare_connector.dart';
 import 'package:chinese_vocab_scroller/vocabs/local_storage_connector.dart';
+import 'package:chinese_vocab_scroller/vocabs/metadata_connector.dart';
 
 const String schemaFileName = 'schema.json.zst';
 
 class VocabConnector {
   final CloudflareConnector _cloudflareConnector = CloudflareConnector();
+  final MetadataConnector _metadataConnector = MetadataConnector();
   final LocalStorageConnector _localStorageConnector;
 
   bool setupDone = false;
@@ -93,10 +95,10 @@ class VocabConnector {
 
   Future<List<String>> _listServerFiles() async {
     try {
-      final manifest = await _cloudflareConnector.getBody(
-        '$vocabPath/files.txt',
+      final List<String> files = await _metadataConnector.getFileList(
+        vocabPath,
       );
-      return manifest.split('\n').where((file) => file.isNotEmpty).toList();
+      return files;
     } catch (e) {
       print('Error fetching file list: $e');
       return [];

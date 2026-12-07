@@ -78,6 +78,14 @@ class LocalStorageConnector {
     return null;
   }
 
+  Future<void> setFile(String fileName, String content) async {
+    await setup();
+    final filePath = _path;
+    final file = File('$filePath/$fileName');
+    await file.writeAsString(content);
+    await setFileState(file.path, FileState.downloaded);
+  }
+
   Future<List<String>> listFiles() async {
     await setup();
     final directory = Directory(_path);
