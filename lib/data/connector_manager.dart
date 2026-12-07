@@ -9,8 +9,10 @@ part 'connector_manager.g.dart';
 
 const courses = 'courses.txt';
 
-const SyncState defaultSyncState = SyncState.syncNothing;
+const SyncGoal defaultSyncState = SyncGoal.syncNothing;
 const Set<int> defaultDifficulty = {1};
+SyncState defaultSyncStateData() =>
+    SyncState(isSyncing: false, syncedDb: false, syncedAudio: false);
 
 @Riverpod(keepAlive: true)
 SharedPreferences sharedConnectors(Ref ref) =>
@@ -46,19 +48,20 @@ class ConnectorManager extends _$ConnectorManager {
       final VocabConnectorSettings? existingConnector = state
           .vocabConnectorSettingsByPath(course);
       if (existingConnector != null) {
-        await existingConnector.connector.setup(existingConnector.syncState);
+        await existingConnector.connector.setup();
         connectors.add(existingConnector);
         continue;
       }
       final vocabConnector = VocabConnector(course);
-      await vocabConnector.setup(defaultSyncState);
+      await vocabConnector.setup();
       connectors.add(
         VocabConnectorSettings(
           path: course,
-          courseName: courseList[course]!,
-          connector: vocabConnector,
           difficulty: defaultDifficulty,
-          syncState: defaultSyncState,
+          syncGoal: defaultSyncState,
+          syncState: defaultSyncStateData(),
+          connector: vocabConnector,
+          courseName: courseList[course]!,
         ),
       );
     }
@@ -72,7 +75,7 @@ class ConnectorManager extends _$ConnectorManager {
         final currentConnector = state.vocabConnectorSettings.firstWhere(
           (connector) => connector.path == state.currentCourse,
         );
-        if (currentConnector.syncState == SyncState.syncNothing) {
+        if (currentConnector.syncGoal == SyncGoal.syncNothing) {
           print('Current course ${currentConnector.path} is not usable.');
           currentCourse = null;
         }
@@ -103,7 +106,7 @@ class ConnectorManager extends _$ConnectorManager {
       print('No connector found for course: $course');
       return;
     }
-    if (connectorSettings?.syncState == SyncState.syncNothing) {
+    if (connectorSettings?.syncGoal == SyncGoal.syncNothing) {
       print('Cannot set current course to $course because it is not usable.');
       return;
     }
@@ -111,7 +114,30 @@ class ConnectorManager extends _$ConnectorManager {
     _saveState();
   }
 
-  void setSyncState(String course, SyncState syncState) {
+  void setSyncGoal(String course, SyncGoal syncGoal) {
+    final connectors = state.vocabConnectorSettings.map((connector) {
+      if (connector.path == course) {
+        return connector.copyWith(syncGoal: syncGoal);
+      }
+      return connector;
+    }).toList();
+    state = state.copyWith(vocabConnectorSettings: connectors);
+    if (state.currentCourse == course && syncGoal == SyncGoal.syncNothing) {
+      state = state.copyWith(currentCourse: null);
+    }
+    _saveState();
+    final connector = state.vocabConnectorSettingsByPath(course)?.connector;
+    if (connector == null) return;
+    connector.setSyncGoal(
+      syncGoal,
+      setSyncState: (syncState) => _setSyncState(course, syncState),
+      getSyncState: () =>
+          state.vocabConnectorSettingsByPath(course)?.syncState ??
+          defaultSyncStateData(),
+    );
+  }
+
+  void _setSyncState(String course, SyncState syncState) {
     final connectors = state.vocabConnectorSettings.map((connector) {
       if (connector.path == course) {
         return connector.copyWith(syncState: syncState);
@@ -206,6 +232,7 @@ class VocabConnectorSettings {
   final String path;
   final Set<int> difficulty;
   final SyncState syncState;
+  final SyncGoal syncGoal;
   final VocabConnector connector;
   final String courseName;
 
@@ -213,6 +240,7 @@ class VocabConnectorSettings {
     required this.path,
     required this.difficulty,
     required this.syncState,
+    required this.syncGoal,
     required this.connector,
     required this.courseName,
   });
@@ -220,6 +248,7 @@ class VocabConnectorSettings {
   VocabConnectorSettings copyWith({
     String? path,
     Set<int>? difficulty,
+    SyncGoal? syncGoal,
     SyncState? syncState,
     VocabConnector? connector,
     String? courseName,
@@ -227,6 +256,7 @@ class VocabConnectorSettings {
     return VocabConnectorSettings(
       path: path ?? this.path,
       difficulty: difficulty ?? this.difficulty,
+      syncGoal: syncGoal ?? this.syncGoal,
       syncState: syncState ?? this.syncState,
       connector: connector ?? this.connector,
       courseName: courseName ?? this.courseName,
@@ -237,7 +267,8 @@ class VocabConnectorSettings {
     return {
       'path': path,
       'difficulty': difficulty.toList(),
-      'syncState': syncState.key,
+      'syncGoal': syncGoal.key,
+      'syncState': syncState.toJson(),
       'courseName': courseName,
     };
   }
@@ -247,37 +278,74 @@ class VocabConnectorSettings {
       path: json['path'],
       difficulty: Set<int>.from(json['difficulty']),
       connector: VocabConnector(json['path']),
-      syncState: SyncState.fromString(json['syncState']),
+      syncGoal: SyncGoal.fromString(json['syncGoal']),
+      syncState: SyncState.fromJson(json['syncState']),
       courseName: json['courseName'],
     );
   }
 }
 
-enum SyncState {
+enum SyncGoal {
   syncNothing("sync_nothing"),
   syncDb("sync_db"),
   syncAll("sync_all");
 
   final String key;
-  const SyncState(this.key);
+  const SyncGoal(this.key);
 
-  static SyncState fromString(String value) {
-    for (var state in SyncState.values) {
+  static SyncGoal fromString(String value) {
+    for (var state in SyncGoal.values) {
       if (state.key == value) {
         return state;
       }
     }
-    return SyncState.syncNothing;
+    return SyncGoal.syncNothing;
   }
 
   String displayName() {
     switch (this) {
-      case SyncState.syncNothing:
+      case SyncGoal.syncNothing:
         return 'Not Usable';
-      case SyncState.syncDb:
+      case SyncGoal.syncDb:
         return 'Usable';
-      case SyncState.syncAll:
+      case SyncGoal.syncAll:
         return 'Downloaded';
     }
+  }
+}
+
+class SyncState {
+  final bool isSyncing;
+  final bool syncedDb;
+  final bool syncedAudio;
+
+  const SyncState({
+    required this.isSyncing,
+    required this.syncedDb,
+    required this.syncedAudio,
+  });
+
+  SyncState copyWith({bool? isSyncing, bool? syncedDb, bool? syncedAudio}) {
+    return SyncState(
+      isSyncing: isSyncing ?? this.isSyncing,
+      syncedDb: syncedDb ?? this.syncedDb,
+      syncedAudio: syncedAudio ?? this.syncedAudio,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'isSyncing': isSyncing,
+      'syncedDb': syncedDb,
+      'syncedAudio': syncedAudio,
+    };
+  }
+
+  factory SyncState.fromJson(Map<String, dynamic> json) {
+    return SyncState(
+      isSyncing: json['isSyncing'] ?? false,
+      syncedDb: json['syncedDb'] ?? false,
+      syncedAudio: json['syncedAudio'] ?? false,
+    );
   }
 }

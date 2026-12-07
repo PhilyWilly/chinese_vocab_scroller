@@ -29,11 +29,10 @@ class VocabConnector {
           : path,
       _localStorageConnector = LocalStorageConnector(path);
 
-  Future<void> setup(SyncState syncState) async {
+  Future<void> setup() async {
     if (setupDone) return;
     await _localStorageConnector.setup();
     serverFileNames = await _listServerFiles();
-    await setSyncState(syncState);
     print("Server files: $serverFileNames");
     print(
       "All files in directory: ${await _localStorageConnector.listFiles()}",
@@ -41,20 +40,35 @@ class VocabConnector {
     setupDone = true;
   }
 
-  Future<void> setSyncState(SyncState state) async {
-    switch (state) {
-      case SyncState.syncNothing:
+  Future<void> setSyncGoal(
+    SyncGoal goal, {
+    required void Function(SyncState) setSyncState,
+    required SyncState Function() getSyncState,
+  }) async {
+    // Set syncing to true after download, and set it to false before deletion
+    setSyncState(getSyncState().copyWith(isSyncing: true));
+    switch (goal) {
+      case SyncGoal.syncNothing:
+        setSyncState(
+          getSyncState().copyWith(syncedDb: false, syncedAudio: false),
+        );
         await _deleteEveryLocalFile();
         break;
-      case SyncState.syncDb:
+      case SyncGoal.syncDb:
         await _getDbFile();
+        setSyncState(getSyncState().copyWith(syncedDb: true));
+        setSyncState(getSyncState().copyWith(syncedAudio: false));
         await _deleteAudioRelated();
+
         break;
-      case SyncState.syncAll:
+      case SyncGoal.syncAll:
         await _getDbFile();
+        setSyncState(getSyncState().copyWith(syncedDb: true));
         await _getAudioRelated();
+        setSyncState(getSyncState().copyWith(syncedAudio: true));
         break;
     }
+    setSyncState(getSyncState().copyWith(isSyncing: false));
   }
 
   Future<File> getDatabaseFile() async {

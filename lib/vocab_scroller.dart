@@ -46,7 +46,6 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
   }
 
   void _loadMoreItems(Set<int> hskLevels) {
-    print('Loading more items for HSK Levels: $hskLevels');
     setState(() => _isFetchingMore = true);
     final addingItems = randomVocabIds(hskLevels, itemsToLoad);
     setState(() {
@@ -70,6 +69,7 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
   @override
   Widget build(BuildContext context) {
     final provider = ref.watch(connectorManagerProvider);
+    print('Current course: ${provider.currentCourse}');
 
     final currentConnector = provider.currentVocabConnector;
     if (currentConnector == null) {
@@ -78,6 +78,22 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
           width: 200,
           child: Text(
             'No course selected. Please select a course in settings.',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
+    final currenctConnectorSettings = provider.vocabConnectorSettingsByPath(
+      currentConnector.vocabPath,
+    );
+
+    if (currenctConnectorSettings?.syncState.syncedDb != true) {
+      return Center(
+        child: SizedBox(
+          width: 200,
+          child: Text(
+            'Database for course ${currentConnector.vocabPath} is not synced. Please sync in settings.',
             textAlign: TextAlign.center,
           ),
         ),
@@ -96,9 +112,6 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
       );
     }
 
-    final currenctConnectorSettings = provider.vocabConnectorSettingsByPath(
-      currentConnector.vocabPath,
-    );
     final hskLevels =
         currenctConnectorSettings!.difficulty; // Rebuild when HSK levels change
 

@@ -74,9 +74,9 @@ class ConnectorSettings extends ConsumerWidget {
           isCurrentCourse:
               ref.watch(connectorManagerProvider).currentCourse ==
               connector.path,
-          onSyncStateChange: (syncState) => ref
+          onSyncGoalChange: (syncGoal) => ref
               .read(connectorManagerProvider.notifier)
-              .setSyncState(connector.path, syncState),
+              .setSyncGoal(connector.path, syncGoal),
         );
       }).toList(),
     );
@@ -88,7 +88,7 @@ class _VocabConnectorSettingWidget extends StatelessWidget {
     this.settings, {
     required this.isCurrentCourse,
     required this.onSelect,
-    required this.onSyncStateChange,
+    required this.onSyncGoalChange,
     required this.onDifficultyChange,
   });
 
@@ -96,21 +96,27 @@ class _VocabConnectorSettingWidget extends StatelessWidget {
 
   final bool isCurrentCourse;
   final VoidCallback onSelect;
-  final void Function(SyncState state) onSyncStateChange;
+  final void Function(SyncGoal goal) onSyncGoalChange;
   final void Function(Set<int> difficulty) onDifficultyChange;
 
-  Sqlite3Connector get _sqliteConnector =>
-      Sqlite3Connector(settings.connector.dbFilePath);
+  Sqlite3Connector? get _sqliteConnector {
+    if (!isDbSynced) {
+      return null;
+    }
+    return Sqlite3Connector(settings.connector.dbFilePath);
+  }
 
   bool get isSyncEnabled =>
-      settings.syncState == SyncState.syncDb ||
-      settings.syncState == SyncState.syncAll;
+      settings.syncGoal == SyncGoal.syncDb ||
+      settings.syncGoal == SyncGoal.syncAll;
+
+  bool get isDbSynced => settings.syncState.syncedDb;
 
   bool get hasMultipleDifficulties => availableDifficulties.length > 1;
 
   Set<int> get selectedDifficulties => settings.difficulty;
   Set<int> get availableDifficulties =>
-      _sqliteConnector.getAvailableDifficulties();
+      _sqliteConnector?.getAvailableDifficulties() ?? {};
 
   @override
   Widget build(BuildContext context) {
@@ -136,23 +142,23 @@ class _VocabConnectorSettingWidget extends StatelessWidget {
             SizedBox(height: 8),
             FTabs(
               control: .managed(
-                initial: switch (settings.syncState) {
-                  SyncState.syncNothing => 0,
-                  SyncState.syncDb => 1,
-                  SyncState.syncAll => 2,
+                initial: switch (settings.syncGoal) {
+                  SyncGoal.syncNothing => 0,
+                  SyncGoal.syncDb => 1,
+                  SyncGoal.syncAll => 2,
                 },
               ),
               onPress: (int index) {
                 print(
                   'Selected tab index: $index for connector: ${settings.path}',
                 );
-                final syncState = switch (index) {
-                  0 => SyncState.syncNothing,
-                  1 => SyncState.syncDb,
-                  2 => SyncState.syncAll,
-                  _ => SyncState.syncNothing,
+                final syncGoal = switch (index) {
+                  0 => SyncGoal.syncNothing,
+                  1 => SyncGoal.syncDb,
+                  2 => SyncGoal.syncAll,
+                  _ => SyncGoal.syncNothing,
                 };
-                onSyncStateChange(syncState);
+                onSyncGoalChange(syncGoal);
               },
               children: [
                 FTabEntry(label: Text('No Sync'), child: SizedBox.shrink()),
