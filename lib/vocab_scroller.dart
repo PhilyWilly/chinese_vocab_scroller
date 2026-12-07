@@ -26,6 +26,8 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
       ? Sqlite3Connector(_vocabConnector!.dbFilePath)
       : null;
 
+  Set<int> _currentHskLevels = {}; // Store the current HSK levels
+
   void _onPageChanged(int index, Set<int> hskLevels) {
     // 1. Preload ahead (e.g., initialize video/media for index + 1 and index + 2)
     _preloadAround(index);
@@ -47,6 +49,7 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
 
   void _loadMoreItems(Set<int> hskLevels) {
     setState(() => _isFetchingMore = true);
+    print('Loading more items for HSK levels: $hskLevels');
     final addingItems = randomVocabIds(hskLevels, itemsToLoad);
     setState(() {
       _items.addAll(addingItems);
@@ -115,8 +118,17 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
     final hskLevels =
         currenctConnectorSettings!.difficulty; // Rebuild when HSK levels change
 
+    if (_currentHskLevels != hskLevels) {
+      _currentHskLevels = hskLevels;
+      _items.clear(); // Clear existing items if HSK levels change
+    }
+
     if (_items.isEmpty) {
       _loadMoreItems(hskLevels);
+      _loadMoreItems(hskLevels);
+      _pageController.jumpToPage(
+        0,
+      ); // Reset to the first page when items are reloaded
     }
 
     return PageView.builder(

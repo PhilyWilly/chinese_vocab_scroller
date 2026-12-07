@@ -18,7 +18,6 @@ class Sqlite3Connector {
 
   Database openDatabase() {
     final path = _dbPath;
-    print('Opening SQLite database at: $path');
     if (!dbFileExists) {
       throw Exception('Database file does not exist at path: $path');
     }
