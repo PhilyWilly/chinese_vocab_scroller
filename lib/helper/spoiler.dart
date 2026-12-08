@@ -1,16 +1,20 @@
+import 'package:forui/theme.dart';
 import 'package:material_ui/material_ui.dart';
+
+const Color _lightBackground = Color.fromARGB(255, 200, 200, 200);
+const Color _darkBackground = Color.fromARGB(255, 41, 41, 41);
 
 class Spoiler extends StatefulWidget {
   final Widget child;
   final bool initiallyRevealed;
-  final Color coverColor;
+  final Color? coverColor;
   final BorderRadius borderRadius;
 
   const Spoiler({
     super.key,
     required this.child,
     this.initiallyRevealed = false,
-    this.coverColor = const Color(0xFF2B2D31),
+    this.coverColor,
     this.borderRadius = const BorderRadius.all(Radius.circular(4)),
   });
 
@@ -33,6 +37,10 @@ class _SpoilerState extends State<Spoiler> {
     });
   }
 
+  Color get _coverColor => context.theme.colors.brightness == Brightness.dark
+      ? _darkBackground
+      : _lightBackground;
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -49,7 +57,7 @@ class _SpoilerState extends State<Spoiler> {
                 child: AnimatedOpacity(
                   duration: const Duration(milliseconds: 120),
                   opacity: _revealed ? 0.0 : 1.0,
-                  child: ColoredBox(color: widget.coverColor),
+                  child: ColoredBox(color: widget.coverColor ?? _coverColor),
                 ),
               ),
             ),

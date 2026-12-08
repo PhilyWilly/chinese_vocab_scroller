@@ -1,13 +1,21 @@
+import 'dart:math';
+
 import 'package:chinese_vocab_scroller/data/settings.dart';
 import 'package:chinese_vocab_scroller/helper/spoiler.dart';
 import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
 import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
 import 'package:chinese_vocab_scroller/data/connector_manager.dart';
+import 'package:dotted_line/dotted_line.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+
+const double linePadding = 4.0; // Padding between the two lines
+const double lineSpacing = 10.0;
+const double wordSpacing = 16.0;
+const int dashLineAlpha = 200; // Alpha value for the dash line color
 
 class VocabTile extends ConsumerWidget {
   const new({super.key, required this.id});
@@ -167,6 +175,7 @@ class _ChineseSentenceWidgetState extends State<_ChineseSentenceWidget> {
   @override
   Widget build(BuildContext context) {
     return Wrap(
+      runSpacing: wordSpacing,
       children: [
         for (int i = 0; i < widget.data.length; i++)
           Padding(
@@ -195,6 +204,66 @@ class _ChineseWordWidget extends ConsumerWidget {
 
   final VocabWordData token;
   final Function(OverlayPortalController) onTab;
+
+  double measureTextWidth(String text, TextStyle style, BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+    )..layout();
+    return painter.width;
+  }
+
+  double lineWidth(BuildContext context, SettingsData settings) {
+    final latinStyle = TextStyle(
+      fontSize: 20.0,
+      fontWeight: FontWeight.w300,
+      color: context.theme.colors.mutedForeground,
+    );
+    const wordStyle = TextStyle(fontWeight: FontWeight.w500, fontSize: 42.0);
+
+    final showLatin =
+        settings.showPinyin && token.latin != null && token.latin!.isNotEmpty;
+
+    final lineWidth = max(
+      showLatin ? measureTextWidth(token.latin!, latinStyle, context) : 0.0,
+      measureTextWidth(token.word, wordStyle, context),
+    );
+
+    return lineWidth - linePadding;
+  }
+
+  Widget buildContent(
+    BuildContext context,
+    String word,
+    String latin,
+    bool showLatin,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showLatin && latin.isNotEmpty)
+          Text(
+            style: TextStyle(
+              fontSize: 20.0,
+              fontWeight: FontWeight.w300,
+              color: context.theme.colors.mutedForeground,
+              height: 1.0,
+            ),
+            token.latin!,
+          ),
+        Text(
+          style: TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: 42.0,
+            height: 1.0,
+          ),
+          token.word,
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -226,22 +295,22 @@ class _ChineseWordWidget extends ConsumerWidget {
         child: child,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (settings.showPinyin &&
-              token.latin != null &&
-              token.latin!.isNotEmpty)
-            Text(
-              style: TextStyle(
-                fontSize: 20.0,
-                fontWeight: FontWeight.w300,
-                color: context.theme.colors.mutedForeground,
-              ),
-              token.latin!,
-            ),
-          Text(
-            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 42.0),
+          buildContent(
+            context,
             token.word,
+            token.latin ?? '',
+            settings.showPinyin,
+          ),
+          SizedBox(height: lineSpacing),
+          DottedLine(
+            dashColor: context.theme.colors.mutedForeground.withAlpha(
+              dashLineAlpha,
+            ),
+            lineLength: lineWidth(
+              context,
+              settings,
+            ) /* Here what the both texts from aboth are wide */,
           ),
         ],
       ),
