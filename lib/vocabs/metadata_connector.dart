@@ -5,7 +5,7 @@ import 'package:chinese_vocab_scroller/vocabs/cloudflare_connector.dart';
 import 'package:chinese_vocab_scroller/vocabs/local_storage_connector.dart';
 
 const String coursesFileName = 'courses.json';
-const String filesFileName = 'files.json';
+const String filesFileName = 'files.txt';
 
 class MetadataConnector {
   static final MetadataConnector _instance = MetadataConnector._internal();
@@ -35,12 +35,12 @@ class MetadataConnector {
     }
     if (localFileList != cloudFileList) {
       await _localStorageConnector.setFile(
-        "$path/files.json",
+        "$path/$filesFileName",
         cloudFileList.join('\n'),
       );
     }
 
-    return localFileList;
+    return cloudFileList;
   }
 
   Future<Map<String, String>> getCourseList() async {
@@ -59,13 +59,15 @@ class MetadataConnector {
       );
     }
 
-    return localCourseList;
+    return cloudCourseList;
   }
 
   Future<List<String>> _getFileListFromCloud(String path) async {
     try {
-      final manifest = await _cloudflareConnector.getBody('$path/files.txt');
-      return parseFileList(manifest);
+      final manifest = await _cloudflareConnector.getBody(
+        '$path/$filesFileName',
+      );
+      return _parseFileList(manifest);
     } catch (e) {
       print('Error fetching file list from cloud: $e');
       return [];
@@ -80,11 +82,11 @@ class MetadataConnector {
       return [];
     }
     final String localMetadataContent = await localMetadataFile.readAsString();
-    final List<String> localMetadata = parseFileList(localMetadataContent);
+    final List<String> localMetadata = _parseFileList(localMetadataContent);
     return localMetadata;
   }
 
-  List<String> parseFileList(String content) {
+  List<String> _parseFileList(String content) {
     return content.split('\n').where((file) => file.isNotEmpty).toList();
   }
 

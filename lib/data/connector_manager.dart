@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:chinese_vocab_scroller/vocabs/cloudflare_connector.dart';
 import 'package:chinese_vocab_scroller/vocabs/metadata_connector.dart';
 import 'package:chinese_vocab_scroller/vocabs/vocab_connector.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
