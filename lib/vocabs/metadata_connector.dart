@@ -16,6 +16,9 @@ class MetadataConnector {
 
   MetadataConnector._internal();
 
+  bool _gotFileList = false;
+  bool _gotCourseList = false;
+
   final CloudflareConnector _cloudflareConnector = CloudflareConnector();
   final LocalStorageConnector _localStorageConnector = LocalStorageConnector(
     '',
@@ -26,6 +29,14 @@ class MetadataConnector {
   }
 
   Future<List<String>> getFileList(String path) async {
+    final List<String> fileList = await _getFileList(path);
+    if (fileList.isNotEmpty) {
+      _gotFileList = true;
+    }
+    return fileList;
+  }
+
+  Future<List<String>> _getFileList(String path) async {
     final List<String> localFileList = await _getFileListFromLocal(path);
     final List<String> cloudFileList = await _getFileListFromCloud(path);
     print('Local file list: $localFileList');
@@ -44,6 +55,14 @@ class MetadataConnector {
   }
 
   Future<Map<String, String>> getCourseList() async {
+    final Map<String, String> courseList = await _getCourseList();
+    if (courseList.isNotEmpty) {
+      _gotCourseList = true;
+    }
+    return courseList;
+  }
+
+  Future<Map<String, String>> _getCourseList() async {
     Map<String, String> localCourseList = await _getCourseListFromLocal();
     Map<String, String> cloudCourseList = await _getCourseListFromCloud();
     print('Local course list: $localCourseList');
