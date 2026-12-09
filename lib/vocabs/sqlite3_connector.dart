@@ -106,7 +106,7 @@ class VocabWordData {
 
 class VocabSentenceData {
   final int id;
-  final int difficulty; // 1-6 + 7-9, 0 for non-HSK
+  final int difficulty; // 1-6 + 7
   final String topic; // e.g., "greetings", "food", etc.
   final String sentence; // Simplified Chinese
   final String? latin; // Pinyin with tone marks

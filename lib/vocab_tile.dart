@@ -1,8 +1,10 @@
 import 'dart:math';
 
+import 'package:path/path.dart';
 import 'package:vocab_scroller/data/settings.dart';
 import 'package:vocab_scroller/helper/spoiler.dart';
 import 'package:vocab_scroller/sound/sound_manager.dart';
+import 'package:vocab_scroller/vocabs/metadata_connector.dart';
 import 'package:vocab_scroller/vocabs/sqlite3_connector.dart';
 import 'package:vocab_scroller/data/connector_manager.dart';
 import 'package:dotted_line/dotted_line.dart';
@@ -75,6 +77,10 @@ class _VocabTileWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    final currentConnector = ref
+        .watch(connectorManagerProvider)
+        .currentVocabConnector;
+    final coursePath = currentConnector?.vocabPath ?? '';
 
     return FCard(
       child: Padding(
@@ -143,12 +149,40 @@ class _VocabTileWidget extends ConsumerWidget {
               right: 0,
               child: FBadge(
                 variant: FBadgeVariant.secondary,
-                child: Text('HSK: ${data.difficulty}'),
+                child: _DifficultyWidget(
+                  path: coursePath,
+                  difficulty: data.difficulty.toString(),
+                ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DifficultyWidget extends StatelessWidget {
+  const new({required this.path, required this.difficulty});
+
+  final String path;
+  final String difficulty;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: MetadataConnector().getCourseConfig(path),
+      builder: (context, asyncSnapshot) {
+        String difficultyName = 'Difficulty';
+        if (asyncSnapshot.connectionState == ConnectionState.done &&
+            asyncSnapshot.hasData) {
+          final courseConfig = asyncSnapshot.data;
+          if (courseConfig != null) {
+            difficultyName = courseConfig.difficultyName;
+          }
+        }
+        return Text('$difficultyName: $difficulty');
+      },
     );
   }
 }

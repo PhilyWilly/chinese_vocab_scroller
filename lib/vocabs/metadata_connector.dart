@@ -1,10 +1,10 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:vocab_scroller/vocabs/cloudflare_connector.dart';
+import 'package:vocab_scroller/vocabs/course_config.dart';
 import 'package:vocab_scroller/vocabs/local_storage_connector.dart';
 
-const String coursesFileName = 'courses.json';
+const String coursesFileName = 'courses.yaml';
 const String filesFileName = 'files.txt';
 
 class MetadataConnector {
@@ -18,6 +18,7 @@ class MetadataConnector {
 
   bool _gotFileList = false;
   bool _gotCourseList = false;
+  final List<CourseConfig> _courseList = [];
 
   final CloudflareConnector _cloudflareConnector = CloudflareConnector();
   final LocalStorageConnector _localStorageConnector = LocalStorageConnector(
@@ -52,29 +53,36 @@ class MetadataConnector {
     return cloudFileList;
   }
 
-  Future<Map<String, String>> getCourseList() async {
-    Map<String, String> localCourseList = await _getCourseListFromLocal();
-    if (_gotCourseList) {
-      return localCourseList;
+  Future<CourseConfig?> getCourseConfig(String path) async {
+    final List<CourseConfig> courseList = await getCourseList();
+    for (final course in courseList) {
+      if (course.path == path) {
+        return course;
+      }
     }
-    Map<String, String> cloudCourseList = await _getCourseListFromCloud();
+    return null;
+  }
+
+  Future<List<CourseConfig>> getCourseList() async {
+    final String localCourseList = await _getCourseListFromLocal();
+    if (_gotCourseList) {
+      return parseCourseList(localCourseList);
+    }
+    final String cloudCourseList = await _getCourseListFromCloud();
     print('Local course list: $localCourseList');
     print('Cloud course list: $cloudCourseList');
 
     if (cloudCourseList.isEmpty) {
-      return localCourseList;
+      return parseCourseList(localCourseList);
     }
 
     _gotCourseList = true;
 
     if (localCourseList != cloudCourseList) {
-      await _localStorageConnector.setFile(
-        coursesFileName,
-        jsonEncode(cloudCourseList),
-      );
+      await _localStorageConnector.setFile(coursesFileName, cloudCourseList);
     }
 
-    return cloudCourseList;
+    return parseCourseList(cloudCourseList);
   }
 
   Future<List<String>> _getFileListFromCloud(String path) async {
@@ -105,23 +113,23 @@ class MetadataConnector {
     return content.split('\n').where((file) => file.isNotEmpty).toList();
   }
 
-  Future<Map<String, String>> _getCourseListFromCloud() async {
+  Future<String> _getCourseListFromCloud() async {
     try {
-      return await _cloudflareConnector.getCourseList();
+      return await _cloudflareConnector.getBody(coursesFileName);
     } catch (e) {
       print('Error fetching course list from cloud: $e');
-      return {};
+      return '';
     }
   }
 
-  Future<Map<String, String>> _getCourseListFromLocal() async {
+  Future<String> _getCourseListFromLocal() async {
     final File? localMetadataFile = await _localStorageConnector.getFile(
       coursesFileName,
     );
     if (localMetadataFile == null || !localMetadataFile.existsSync()) {
-      return {};
+      return '';
     }
     final String localMetadataContent = await localMetadataFile.readAsString();
-    return Map<String, String>.from(jsonDecode(localMetadataContent));
+    return localMetadataContent;
   }
 }

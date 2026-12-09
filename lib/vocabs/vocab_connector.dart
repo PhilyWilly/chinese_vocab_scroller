@@ -9,11 +9,6 @@ import 'package:vocab_scroller/vocabs/metadata_connector.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
-// TODO:
-// 1. Remove every file that is not required! When file is not in server file list, delete it from local storage.
-// 2. Remove audio that is not in the schema file.
-// 3. Veryfy that the content in the schema file is existent.
-
 const String schemaFileName = 'schema.json.zst';
 
 class VocabConnector {

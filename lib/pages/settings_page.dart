@@ -1,6 +1,8 @@
 import 'package:vocab_scroller/data/settings.dart';
 import 'package:vocab_scroller/theme.dart';
 import 'package:vocab_scroller/data/connector_manager.dart';
+import 'package:vocab_scroller/vocabs/course_config.dart';
+import 'package:vocab_scroller/vocabs/metadata_connector.dart';
 import 'package:vocab_scroller/vocabs/sqlite3_connector.dart';
 import 'package:forui/forui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,25 +63,32 @@ class ConnectorSettings extends ConsumerWidget {
     if (connectorSettings.isEmpty) {
       return const Center(child: Text('No vocab connectors available.'));
     }
-    return Column(
-      spacing: 8.0,
-      children: connectorSettings.map((connector) {
-        return _VocabConnectorSettingWidget(
-          connector,
-          onDifficultyChange: (difficulty) => ref
-              .read(connectorManagerProvider.notifier)
-              .setDifficulty(connector.path, difficulty),
-          onSelect: () => ref
-              .read(connectorManagerProvider.notifier)
-              .setCurrentCourse(connector.path),
-          isCurrentCourse:
-              ref.watch(connectorManagerProvider).currentCourse ==
-              connector.path,
-          onSyncGoalChange: (syncGoal) => ref
-              .read(connectorManagerProvider.notifier)
-              .setSyncGoal(connector.path, syncGoal),
+    return FutureBuilder(
+      future: MetadataConnector().getCourseConfig(connectorSettings.first.path),
+      builder: (context, asyncSnapshot) {
+        final courseConfig = asyncSnapshot.data;
+        return Column(
+          spacing: 8.0,
+          children: connectorSettings.map((connector) {
+            return _VocabConnectorSettingWidget(
+              connector,
+              courseConfig: courseConfig,
+              onDifficultyChange: (difficulty) => ref
+                  .read(connectorManagerProvider.notifier)
+                  .setDifficulty(connector.path, difficulty),
+              onSelect: () => ref
+                  .read(connectorManagerProvider.notifier)
+                  .setCurrentCourse(connector.path),
+              isCurrentCourse:
+                  ref.watch(connectorManagerProvider).currentCourse ==
+                  connector.path,
+              onSyncGoalChange: (syncGoal) => ref
+                  .read(connectorManagerProvider.notifier)
+                  .setSyncGoal(connector.path, syncGoal),
+            );
+          }).toList(),
         );
-      }).toList(),
+      },
     );
   }
 }
@@ -87,6 +96,7 @@ class ConnectorSettings extends ConsumerWidget {
 class _VocabConnectorSettingWidget extends StatelessWidget {
   const new(
     this.settings, {
+    this.courseConfig,
     required this.isCurrentCourse,
     required this.onSelect,
     required this.onSyncGoalChange,
@@ -94,6 +104,7 @@ class _VocabConnectorSettingWidget extends StatelessWidget {
   });
 
   final VocabConnectorSettings settings;
+  final CourseConfig? courseConfig;
 
   final bool isCurrentCourse;
   final VoidCallback onSelect;
@@ -119,28 +130,71 @@ class _VocabConnectorSettingWidget extends StatelessWidget {
   Set<int> get availableDifficulties =>
       _sqliteConnector?.getAvailableDifficulties() ?? {};
 
+  String prettierCourseSize(int sizeInBytes) {
+    if (sizeInBytes < 1024) {
+      return '$sizeInBytes B';
+    } else if (sizeInBytes < 1024 * 1024) {
+      return '${(sizeInBytes / 1024).toStringAsFixed(2)} KB';
+    } else if (sizeInBytes < 1024 * 1024 * 1024) {
+      return '${(sizeInBytes / (1024 * 1024)).toStringAsFixed(2)} MB';
+    } else {
+      return '${(sizeInBytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    String courseSizeText = '';
+    String diffictultyText = 'Diffictulty';
+    if (courseConfig != null) {
+      if (settings.syncState.syncedAudio) {
+        courseSizeText = prettierCourseSize(courseConfig!.downloadSize);
+      }
+      diffictultyText = courseConfig!.difficultyName;
+    }
     return FCard(
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Text(
-                  settings.courseName,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              child: Row(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (courseSizeText.isEmpty) SizedBox(height: 4.0),
+                      SizedBox(height: 2.0),
+                      Text(
+                        settings.courseName,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          height: 1.2,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (courseSizeText.isNotEmpty)
+                        Text(
+                          courseSizeText,
+                          style: TextStyle(
+                            color: context.theme.colors.mutedForeground,
+                            height: 1.0,
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-                Spacer(),
-                FRadio(value: isCurrentCourse, onChange: (value) => onSelect()),
-              ],
+                  Spacer(),
+                  FRadio(
+                    value: isCurrentCourse,
+                    onChange: (value) => onSelect(),
+                  ),
+                ],
+              ),
             ),
-            SizedBox(height: 8),
+
+            SizedBox(height: 12.0),
             FTabs(
               control: .managed(
                 initial: switch (settings.syncGoal) {
@@ -184,7 +238,7 @@ class _VocabConnectorSettingWidget extends StatelessWidget {
               ),
             if (isSyncEnabled && hasMultipleDifficulties)
               FSelectMenuTile(
-                title: Text("HSK-Level"),
+                title: Text("$diffictultyText Level"),
                 details: Text(
                   selectedDifficulties.isEmpty
                       ? "None"
@@ -202,7 +256,7 @@ class _VocabConnectorSettingWidget extends StatelessWidget {
                 menu: [
                   for (var value in availableDifficulties)
                     FSelectTile(
-                      title: Text("HSK: ${value.toString()}"),
+                      title: Text("$diffictultyText: ${value.toString()}"),
                       value: value,
                     ),
                 ],

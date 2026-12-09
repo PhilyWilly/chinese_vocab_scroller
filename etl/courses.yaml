@@ -1,0 +1,11 @@
+chinese/no7z:
+  name: "Chinese Sentences"
+  description: "Learn Chinese with this course."
+  language: "Chinese"
+  translation_language: "English"
+  language_icon: "🇨🇳"
+  translated_language_icon: "🇬🇧"
+  debug: false
+  difficulty_name: "HSK"
+  download_size: 266000000
+

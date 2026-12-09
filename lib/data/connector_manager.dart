@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:vocab_scroller/vocabs/course_config.dart';
 import 'package:vocab_scroller/vocabs/metadata_connector.dart';
 import 'package:vocab_scroller/vocabs/vocab_connector.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -41,30 +42,31 @@ class ConnectorManager extends _$ConnectorManager {
   }
 
   Future<void> _setupVocabConnectorSettings() async {
-    final Map<String, String> courseList = await MetadataConnector()
+    final List<CourseConfig> courseList = await MetadataConnector()
         .getCourseList();
     final List<VocabConnectorSettings> connectors = [];
     final Map<String, SyncGoal> syncGoals = {};
-    for (final String course in courseList.keys) {
+    for (final CourseConfig course in courseList) {
+      final String path = course.path;
       final VocabConnectorSettings? existingConnector = state
-          .vocabConnectorSettingsByPath(course);
+          .vocabConnectorSettingsByPath(path);
       if (existingConnector != null) {
         await existingConnector.connector.setup();
-        syncGoals[course] = existingConnector.syncGoal;
+        syncGoals[path] = existingConnector.syncGoal;
         connectors.add(existingConnector);
         continue;
       }
-      final vocabConnector = VocabConnector(course);
+      final vocabConnector = VocabConnector(path);
       await vocabConnector.setup();
-      syncGoals[course] = defaultSyncState;
+      syncGoals[path] = defaultSyncState;
       connectors.add(
         VocabConnectorSettings(
-          path: course,
+          path: path,
           difficulty: defaultDifficulty,
           syncGoal: defaultSyncState,
           syncState: defaultSyncStateData(),
           connector: vocabConnector,
-          courseName: courseList[course]!,
+          courseName: course.name,
         ),
       );
     }

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:vocab_scroller/application_documents_directory.dart';
 import 'package:http/http.dart' as http;
+import 'package:vocab_scroller/vocabs/course_config.dart';
 
 const bool productionMode = true;
 const List<String> nonProductionKeywords = [
@@ -52,30 +53,8 @@ class CloudflareConnector {
     }
   }
 
-  Future<Map<String, String>> getCourseList() async {
-    final manifest = await getBody('courses.txt');
-    final lines = manifest.split('\n');
-    final Map<String, String> courseList = {};
-    for (final line in lines) {
-      if (line.trim().isEmpty) continue;
-      final parts = line.split('|');
-      if (parts.length == 2) {
-        final String courseName = parts[0].trim();
-        final String coursePath = parts[1].trim();
-        if (productionMode &&
-            nonProductionKeywords.any(
-              (keyword) =>
-                  courseName.toLowerCase().contains(keyword) ||
-                  coursePath.toLowerCase().contains(keyword),
-            )) {
-          print(
-            'Skipping non-production course: $courseName at $coursePath (production mode is enabled)',
-          );
-          continue;
-        }
-        courseList[parts[1].trim()] = parts[0].trim();
-      }
-    }
-    return courseList;
+  Future<List<CourseConfig>> getCourseList() async {
+    final manifest = await getBody('courses.yaml');
+    return parseCourseList(manifest);
   }
 }

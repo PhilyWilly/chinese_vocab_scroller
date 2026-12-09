@@ -29,15 +29,15 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
       ? Sqlite3Connector(_vocabConnector!.dbFilePath)
       : null;
 
-  Set<int> _currentHskLevels = {}; // Store the current HSK levels
+  Set<int> _currentDifficultyLevels = {}; // Store the current Difficulty levels
 
-  void _onPageChanged(int index, Set<int> hskLevels) {
+  void _onPageChanged(int index, Set<int> difficultyLevels) {
     // 1. Preload ahead (e.g., initialize video/media for index + 1 and index + 2)
     _preloadAround(index);
 
     // 2. Fetch next page from backend when within 3 items of the end
     if (!_isFetchingMore && index >= _items.length - preloadThreshold) {
-      _loadMoreItems(hskLevels);
+      _loadMoreItems(difficultyLevels);
     }
   }
 
@@ -50,9 +50,9 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
     }
   }
 
-  void _loadMoreItems(Set<int> hskLevels) async {
+  void _loadMoreItems(Set<int> difficultyLevels) async {
     setState(() => _isFetchingMore = true);
-    final addingItems = randomVocabIds(hskLevels, itemsToLoad);
+    final addingItems = randomVocabIds(difficultyLevels, itemsToLoad);
     setState(() {
       _items.addAll(addingItems);
       _isFetchingMore = false;
@@ -76,8 +76,8 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
     SoundManager().addSound(audioFileName, audioFile);
   }
 
-  List<String> randomVocabIds(Set<int> hskLevels, int count) {
-    final ids = _sqliteConnector!.getDifficultyIds(hskLevels);
+  List<String> randomVocabIds(Set<int> difficultyLevels, int count) {
+    final ids = _sqliteConnector!.getDifficultyIds(difficultyLevels);
     ids.shuffle();
     return ids.take(count).map((id) => id.toString()).toList();
   }
@@ -133,17 +133,17 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
       );
     }
 
-    final hskLevels =
-        currenctConnectorSettings!.difficulty; // Rebuild when HSK levels change
+    final difficultyLevels = currenctConnectorSettings!
+        .difficulty; // Rebuild when difficulty levels change
 
-    if (_currentHskLevels != hskLevels) {
-      _currentHskLevels = hskLevels;
-      _items.clear(); // Clear existing items if HSK levels change
+    if (_currentDifficultyLevels != difficultyLevels) {
+      _currentDifficultyLevels = difficultyLevels;
+      _items.clear(); // Clear existing items if difficulty levels change
     }
 
     if (_items.isEmpty) {
-      _loadMoreItems(hskLevels);
-      _loadMoreItems(hskLevels);
+      _loadMoreItems(difficultyLevels);
+      _loadMoreItems(difficultyLevels);
       if (_pageController.hasClients) {
         _pageController.jumpToPage(
           0,
@@ -155,7 +155,7 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
       controller: _pageController,
       scrollDirection: Axis.vertical,
       itemCount: _items.length,
-      onPageChanged: (index) => _onPageChanged(index, hskLevels),
+      onPageChanged: (index) => _onPageChanged(index, difficultyLevels),
       itemBuilder: (context, index) {
         return VocabTile(id: _items[index]);
       },
