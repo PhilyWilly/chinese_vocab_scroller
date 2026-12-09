@@ -1,0 +1,14 @@
+{
+  "pins" : [
+    {
+      "identity" : "zstandard",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/vypdev/zstandard.git",
+      "state" : {
+        "revision" : "850c75550009920e61134557ae9d72ba3765efc5",
+        "version" : "1.6.0"
+      }
+    }
+  ],
+  "version" : 2
+}
