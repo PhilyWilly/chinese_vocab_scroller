@@ -149,7 +149,52 @@ class VocabConnector {
   }
 
   Future<void> _getAudioRelated() async {
-    await _getEveryAudioFile();
+    await _getSchemaFile();
+    final Map<String, List<String>> schema = await _localStorageConnector
+        .getSchema();
+    await _getNotDownloadedAudioFiles(schema);
+    await _deleteNotInSchemaAudioFiles(schema);
+
+    await _deleteEveryZipFile();
+  }
+
+  Future<void> _getNotDownloadedAudioFiles(
+    Map<String, List<String>> schema,
+  ) async {
+    final Set<String> notDownloadedZips = {};
+    for (final entry in schema.entries) {
+      final zipFile = entry.key;
+      final audioFiles = entry.value;
+      for (final audioFile in audioFiles) {
+        if (!await _localStorageConnector.isDownloaded(audioFile)) {
+          notDownloadedZips.add(zipFile);
+          break;
+        }
+      }
+    }
+    for (final zipFile in notDownloadedZips) {
+      await _downloadAndExtractZip(zipFile);
+    }
+    print('Downloaded and extracted zip files: $notDownloadedZips');
+  }
+
+  Future<void> _deleteNotInSchemaAudioFiles(
+    Map<String, List<String>> schema,
+  ) async {
+    final Set<String> schemaAudioFiles = {};
+    for (final audioFiles in schema.values) {
+      schemaAudioFiles.addAll(audioFiles);
+    }
+    final List<String> localAudioFiles = await _localStorageConnector.listFiles(
+      recursive: true,
+    );
+    for (final localFilePath in localAudioFiles) {
+      if (localFilePath.endsWith('.mp3') &&
+          !schemaAudioFiles.contains(localFilePath)) {
+        await _deleteFile(localFilePath);
+        print('Deleted $localFilePath from local storage.');
+      }
+    }
   }
 
   Future<void> _getSchemaFile() async {
@@ -160,71 +205,25 @@ class VocabConnector {
     await _getFile(dbFileName);
   }
 
-  Future<void> _getEveryAudioFile() async {
-    // Step 1: Check if zips were already downloaded.
-    final Map<String, dynamic> schema = await _localStorageConnector
-        .getSchema();
-    final List<String> downloadedZips = schema.keys
-        .where((key) => key.endsWith('.zip'))
-        .toList();
-    final List<String> toDownloadFiles = await MetadataConnector().getFileList(
-      vocabPath,
-    );
-    final Iterable<String> cloudDownloadZips = toDownloadFiles.where(
-      (file) => file.endsWith('.zip'),
-    );
-    print('Downloaded zips: $downloadedZips');
-    print('Cloud zips: $cloudDownloadZips');
-    final Iterable<String> zipsToDownload = cloudDownloadZips.where(
-      (zip) => !downloadedZips.contains(zip),
-    );
-    final Iterable<String> zipsToDelete = downloadedZips.where(
-      (zip) => !cloudDownloadZips.contains(zip),
-    );
-    print('Zips to download: $zipsToDownload');
-    print('Zips to delete: $zipsToDelete');
-    if (zipsToDelete.isEmpty && zipsToDownload.isEmpty) {
-      print('All zip files are already downloaded and up to date.');
+  Future<void> _downloadAndExtractZip(String zipFileName) async {
+    final zipFile = await _getFile(zipFileName);
+    if (zipFile == null || !await zipFile.exists()) {
+      print('Zip file not found after download: $zipFileName');
       return;
     }
-    // Step 2: Delete zips that are no longer needed.
-    for (final zip in zipsToDelete) {
-      await _deleteFile(zip);
-      for (final file in schema[zip]) {
-        await _deleteFile(file);
-      }
-      print('Deleted $zip and its contents from local storage.');
-    }
-    // Step 3: Download zips.
-    for (final zip in zipsToDownload) {
-      await _getFile(zip);
-    }
-    // Step 4: Unzip the files and store them in local storage.
-    for (final zip in zipsToDownload) {
-      final zipFile = await _localStorageConnector.getFile(zip);
-      if (zipFile == null || !await zipFile.exists()) {
-        print('Zip file not found after download: $zip');
-        continue;
-      }
-      final bytes = await zipFile.readAsBytes();
-      final archive = ZipDecoder().decodeBytes(bytes);
-      for (final file in archive) {
-        if (file.isFile) {
-          final filename = file.name;
-          final Uint8List data = file.content;
-          final String localPath =
-              '${ApplicationDocumentsDirectory.path.path}/$vocabPath/$filename';
-          final localFile = File(localPath);
-          await localFile.create(recursive: true);
-          await localFile.writeAsBytes(data);
-          print('Extracted and saved $filename from $zip to local storage.');
-        }
+    final bytes = await zipFile.readAsBytes();
+    final archive = ZipDecoder().decodeBytes(bytes);
+    for (final file in archive) {
+      if (file.isFile) {
+        final filename = file.name;
+        final Uint8List data = file.content;
+        final String localPath =
+            '${ApplicationDocumentsDirectory.path.path}/$vocabPath/$filename';
+        final localFile = File(localPath);
+        await localFile.create(recursive: true);
+        await localFile.writeAsBytes(data);
       }
     }
-    // Step 5: Download schema file.
-    await _getSchemaFile();
-    // Step 6: Delete the zip files after unzipping.
-    await _deleteEveryZipFile();
   }
 
   Future<File?> _getFile(String fileName) async {

@@ -53,7 +53,10 @@ class LocalStorageConnector {
     await setup();
     final directory = Directory(_path);
     final files = await directory.list(recursive: recursive).toList();
-    return files.whereType<File>().map((file) => file.path).toList();
+    return files
+        .whereType<File>()
+        .map((file) => file.path.split("$vocabPath/").last)
+        .toList();
   }
 
   Future<void> deleteFile(String fileName) async {
@@ -76,7 +79,7 @@ class LocalStorageConnector {
     }
   }
 
-  Future<Map<String, dynamic>> getSchema() async {
+  Future<Map<String, List<String>>> getSchema() async {
     final schemaFile = await getFile('schema.json.zst');
     if (schemaFile == null || !await schemaFile.exists()) {
       return {};
@@ -89,6 +92,12 @@ class LocalStorageConnector {
     }
     final String contentString = utf8.decode(content);
     final Map<String, dynamic> schema = jsonDecode(contentString);
-    return schema;
+    final Map<String, List<String>> typedSchema = {};
+    for (final entry in schema.entries) {
+      if (entry.value is List) {
+        typedSchema[entry.key] = entry.value.cast<String>();
+      }
+    }
+    return typedSchema;
   }
 }
