@@ -29,13 +29,14 @@ class SoundManager {
     await _player.init();
   }
 
-  void playSound(String id) {
+  bool playSound(String id) {
     stopAllSounds(); // This is for no duplicate audios
     if (!_loadedSounds.containsKey(id)) {
       print('Sound with id $id not found. Make sure to add it first.');
-      return;
+      return false;
     }
     _player.play(_loadedSounds[id]!);
+    return true;
   }
 
   void addSound(String id, File file) async {

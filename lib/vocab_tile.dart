@@ -41,10 +41,13 @@ class VocabTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final VocabSentenceData? data = _data(ref);
+    final settings = ref.watch(settingsProvider);
     if (data == null) {
       return const Center(child: Text('No data available for this entry.'));
     }
-    _playAudio(data.audio); // Play audio when the widget is built
+    if (settings.autoPlayAudio) {
+      _playAudio(data.audio); // Play audio when the widget is built
+    }
     return Padding(
       padding: const EdgeInsets.all(8.0)
           .add(const EdgeInsets.only(bottom: 128.0)),

@@ -2,7 +2,6 @@ import 'package:chinese_vocab_scroller/data/settings.dart';
 import 'package:chinese_vocab_scroller/theme.dart';
 import 'package:chinese_vocab_scroller/data/connector_manager.dart';
 import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
-import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -224,6 +223,7 @@ class AppearanceSettings extends ConsumerWidget {
     final Set<String> selectedOptions = {
       if (settings.showPinyin) 'showPinyin',
       if (settings.hideTranslation) 'hideTranslation',
+      if (settings.autoPlayAudio) 'autoPlayAudio',
     };
     return FSelectTileGroup<String>(
       control: .managed(
@@ -235,11 +235,15 @@ class AppearanceSettings extends ConsumerWidget {
           ref
               .read(settingsProvider.notifier)
               .updateHideTranslation(newValues.contains('hideTranslation'));
+          ref
+              .read(settingsProvider.notifier)
+              .updateAutoPlayAudio(newValues.contains('autoPlayAudio'));
         },
       ),
       children: [
         .tile(title: const Text('Show Pinyin'), value: 'showPinyin'),
         .tile(title: const Text('Hide Translation'), value: 'hideTranslation'),
+        .tile(title: const Text('Auto Play Audio'), value: 'autoPlayAudio'),
       ],
     );
   }

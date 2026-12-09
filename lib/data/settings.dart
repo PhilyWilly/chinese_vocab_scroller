@@ -3,6 +3,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 part 'settings.g.dart';
 
+const bool defaultShowPinyin = true;
+const bool defaultHideTranslation = true;
+const bool defaultAutoPlayAudio = true;
+
 @Riverpod(keepAlive: true)
 SharedPreferences sharedSettings(Ref ref) =>
     throw UnimplementedError('Overridep in main()');
@@ -11,14 +15,17 @@ SharedPreferences sharedSettings(Ref ref) =>
 class Settings extends _$Settings {
   static const _kShowPinyin = 'settings.showPinyin';
   static const _kHideTranslation = 'settings.hideTranslation';
+  static const _kAutoPlayAudio = 'settings.autoPlayAudio';
 
   SharedPreferences get _prefs => ref.read(sharedSettingsProvider);
 
   @override
   SettingsData build() {
     final settings = SettingsData(
-      showPinyin: _prefs.getBool(_kShowPinyin) ?? true,
-      hideTranslation: _prefs.getBool(_kHideTranslation) ?? true,
+      showPinyin: _prefs.getBool(_kShowPinyin) ?? defaultShowPinyin,
+      hideTranslation:
+          _prefs.getBool(_kHideTranslation) ?? defaultHideTranslation,
+      autoPlayAudio: _prefs.getBool(_kAutoPlayAudio) ?? defaultAutoPlayAudio,
     );
     return settings;
   }
@@ -32,18 +39,33 @@ class Settings extends _$Settings {
     state = state.copyWith(hideTranslation: newValue);
     _prefs.setBool(_kHideTranslation, newValue);
   }
+
+  void updateAutoPlayAudio(bool newValue) {
+    state = state.copyWith(autoPlayAudio: newValue);
+    _prefs.setBool(_kAutoPlayAudio, newValue);
+  }
 }
 
 class SettingsData {
   final bool showPinyin; // true/false for showing pinyin
   final bool hideTranslation; // true/false for hiding translation
+  final bool autoPlayAudio; // true/false for auto-playing audio
 
-  const SettingsData({this.showPinyin = true, this.hideTranslation = true});
+  const SettingsData({
+    this.showPinyin = defaultShowPinyin,
+    this.hideTranslation = defaultHideTranslation,
+    this.autoPlayAudio = defaultAutoPlayAudio,
+  });
 
-  SettingsData copyWith({bool? showPinyin, bool? hideTranslation}) {
+  SettingsData copyWith({
+    bool? showPinyin,
+    bool? hideTranslation,
+    bool? autoPlayAudio,
+  }) {
     return SettingsData(
       showPinyin: showPinyin ?? this.showPinyin,
       hideTranslation: hideTranslation ?? this.hideTranslation,
+      autoPlayAudio: autoPlayAudio ?? this.autoPlayAudio,
     );
   }
 }
