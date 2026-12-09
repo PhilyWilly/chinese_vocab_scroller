@@ -1,4 +1,4 @@
-package com.example.chinese_vocab_scroller
+package de.davidwesch.vocab_scroller
 
 import io.flutter.embedding.android.FlutterActivity
 
