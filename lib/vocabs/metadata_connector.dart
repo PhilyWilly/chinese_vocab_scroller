@@ -38,6 +38,9 @@ class MetadataConnector {
 
   Future<List<String>> _getFileList(String path) async {
     final List<String> localFileList = await _getFileListFromLocal(path);
+    if (_gotFileList) {
+      return localFileList;
+    }
     final List<String> cloudFileList = await _getFileListFromCloud(path);
     print('Local file list: $localFileList');
     print('Cloud file list: $cloudFileList');
@@ -64,6 +67,9 @@ class MetadataConnector {
 
   Future<Map<String, String>> _getCourseList() async {
     Map<String, String> localCourseList = await _getCourseListFromLocal();
+    if (_gotCourseList) {
+      return localCourseList;
+    }
     Map<String, String> cloudCourseList = await _getCourseListFromCloud();
     print('Local course list: $localCourseList');
     print('Cloud course list: $cloudCourseList');
