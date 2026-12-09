@@ -49,11 +49,13 @@ class ConnectorManager extends _$ConnectorManager {
           .vocabConnectorSettingsByPath(course);
       if (existingConnector != null) {
         await existingConnector.connector.setup();
+        setSyncGoal(course, existingConnector.syncGoal);
         connectors.add(existingConnector);
         continue;
       }
       final vocabConnector = VocabConnector(course);
       await vocabConnector.setup();
+      setSyncGoal(course, defaultSyncState);
       connectors.add(
         VocabConnectorSettings(
           path: course,
