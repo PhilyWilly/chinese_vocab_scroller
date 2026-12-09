@@ -25,6 +25,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.3.4"
+  archive:
+    dependency: "direct main"
+    description:
+      name: archive
+      sha256: "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.7.1"
   args:
     dependency: transitive
     description:
@@ -653,6 +661,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.3"
+  posix:
+    dependency: transitive
+    description:
+      name: posix
+      sha256: "613646d076944f3acc125830af935b48d4b8a57a388691547bbfd25b434f4d63"
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.5.4"
   process:
     dependency: transitive
     description:
@@ -978,6 +994,78 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.4"
+  zstandard:
+    dependency: "direct main"
+    description:
+      name: zstandard
+      sha256: cae0ac28a663f135a347fb341b1df9d280dab3df9c4279a2ce3f43c613058cb4
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
+  zstandard_android:
+    dependency: transitive
+    description:
+      name: zstandard_android
+      sha256: "65b486407bb3d476d45bfb2b55f5a265fbfc54134757920a893a511cb371ecef"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
+  zstandard_ios:
+    dependency: transitive
+    description:
+      name: zstandard_ios
+      sha256: "75f8ed8031a97dcd7fea116c007c421e1a8b23125272b4733c3ec15aa57acbb8"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
+  zstandard_linux:
+    dependency: transitive
+    description:
+      name: zstandard_linux
+      sha256: "27a9bff7521575bab65778702cb72d26ed99810d00b65253211e2ebed0ae37de"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
+  zstandard_macos:
+    dependency: transitive
+    description:
+      name: zstandard_macos
+      sha256: b86ffbcf279fc2e6023f8d9ae7d241347ab29320ced691459a61734746e3b4ec
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
+  zstandard_native:
+    dependency: transitive
+    description:
+      name: zstandard_native
+      sha256: "074aacb1f5b5143fbea9a5cfb08585e49b471a03a3f25189643a8093d5929b3e"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
+  zstandard_platform_interface:
+    dependency: transitive
+    description:
+      name: zstandard_platform_interface
+      sha256: fdb2ba73185613f7575d2f4dc6f2da94836d18c6a225673dfdae995a9666a494
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
+  zstandard_web:
+    dependency: transitive
+    description:
+      name: zstandard_web
+      sha256: d119abd48e51753a4afb5dc3f3ef2725b095c9c73d4f23310067a3c72514b681
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
+  zstandard_windows:
+    dependency: transitive
+    description:
+      name: zstandard_windows
+      sha256: bb7aa7adc6403ab21d68f43ca04c88609f554fe24fb23628fc72ec6785bd9657
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
   zstd_neo:
     dependency: transitive
     description:

@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:chinese_vocab_scroller/application_documents_directory.dart';
 import 'package:hive/hive.dart';
+import 'package:zstandard/zstandard.dart';
 
 const String defaultStateFileContent = '{}';
 const String hiveFileName = 'local_storage_connector_state';
@@ -86,10 +89,10 @@ class LocalStorageConnector {
     await setFileState(file.path, FileState.downloaded);
   }
 
-  Future<List<String>> listFiles() async {
+  Future<List<String>> listFiles({bool recursive = false}) async {
     await setup();
     final directory = Directory(_path);
-    final files = await directory.list().toList();
+    final files = await directory.list(recursive: recursive).toList();
     return files
         .whereType<File>()
         .map((file) {
@@ -107,5 +110,35 @@ class LocalStorageConnector {
     if (!await file.exists()) return;
     await file.delete();
     setFileState(file.path, FileState.deleted);
+  }
+
+  Future<void> deleteAllFiles({String? extension}) async {
+    await setup();
+    final directory = Directory(_path);
+    final files = await directory.list(recursive: true).toList();
+    for (final file in files) {
+      if (file is File) {
+        if (extension == null || file.path.endsWith(extension)) {
+          await file.delete();
+          setFileState(file.path, FileState.deleted);
+        }
+      }
+    }
+  }
+
+  Future<Map<String, dynamic>> getSchema() async {
+    final schemaFile = await getFile('schema.json.zst');
+    if (schemaFile == null || !await schemaFile.exists()) {
+      return {};
+    }
+    final Uint8List compressedContent = await schemaFile.readAsBytes();
+    final Uint8List? content = await Zstandard().decompress(compressedContent);
+    if (content == null) {
+      print('Failed to decompress schema file at $vocabPath/schema.json.zst');
+      return {};
+    }
+    final String contentString = utf8.decode(content);
+    final Map<String, dynamic> schema = jsonDecode(contentString);
+    return schema;
   }
 }
