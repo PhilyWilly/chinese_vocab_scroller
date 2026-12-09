@@ -56,6 +56,15 @@ Column: audio_slow, Type: BinaryColumn
 ## Usage of AI
 This project was created with the assistance of AI tools, including Claude. The AI was used to help generate code snippets, provide suggestions, and assist with problem-solving during the development process. While AI tools were utilized, the final implementation and decision-making were carried out by the developer. The AI's contributions were guided and reviewed to ensure the quality and accuracy of the code.
 
+## TODO
+- [ ] Add Metadata to each curse like download size, difficulty name, emoji, etc.
+- [ ] Don't auto read when missed scroll.
+- [ ] Make missed scrolls harder.
+- [ ] Make an indicator how much percent the download finished already.
+- [ ] Initial screen should guide user to select course.
+- [ ] Try to play audio again after fail.
+- [ ] When overlay open of translation single word and user presses anywhere else, the overlay should close.
+
 
 ## License
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
