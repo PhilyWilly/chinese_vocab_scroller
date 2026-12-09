@@ -9,6 +9,11 @@ import 'package:chinese_vocab_scroller/vocabs/metadata_connector.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+// TODO:
+// 1. Remove every file that is not required! When file is not in server file list, delete it from local storage.
+// 2. Remove audio that is not in the schema file.
+// 3. Veryfy that the content in the schema file is existent.
+
 const String schemaFileName = 'schema.json.zst';
 
 class VocabConnector {
@@ -159,9 +164,9 @@ class VocabConnector {
     // Step 1: Check if zips were already downloaded.
     final Map<String, dynamic> schema = await _localStorageConnector
         .getSchema();
-    final Iterable<String> downloadedZips = schema.keys.where(
-      (key) => key.endsWith('.zip'),
-    );
+    final List<String> downloadedZips = schema.keys
+        .where((key) => key.endsWith('.zip'))
+        .toList();
     final List<String> toDownloadFiles = await MetadataConnector().getFileList(
       vocabPath,
     );
@@ -223,28 +228,21 @@ class VocabConnector {
   }
 
   Future<File?> _getFile(String fileName) async {
-    final fileState = await _localStorageConnector.getFileState(fileName);
-    if (fileState.isDownloaded) {
+    final isDownloaded = await _localStorageConnector.isDownloaded(fileName);
+    if (isDownloaded) {
       print('$fileName is already downloaded.');
       final localFile = await _localStorageConnector.getFile(fileName);
       return localFile;
     }
-    await _localStorageConnector.setFileState(fileName, FileState.pending);
     try {
-      await _localStorageConnector.setFileState(
-        fileName,
-        FileState.downloading,
-      );
       print('Downloading $fileName from server...');
       final downloadedFile = await _cloudflareConnector.downloadFile(
         '$vocabPath/$fileName',
       );
-      await _localStorageConnector.setFileState(fileName, FileState.downloaded);
       print('Downloaded and saved $fileName to local storage.');
       return downloadedFile;
     } catch (e) {
       print('Error downloading $fileName: $e');
-      await _localStorageConnector.setFileState(fileName, FileState.failed);
       return null;
     }
   }
@@ -258,9 +256,9 @@ class VocabConnector {
   }
 
   Future<void> _deleteAudioRelated() async {
+    await _deleteSchema();
     await _deleteEveryAudioFile();
     await _deleteEveryZipFile();
-    await _deleteSchema();
   }
 
   Future<void> _deleteEveryAudioFile() async {
@@ -283,6 +281,5 @@ class VocabConnector {
 
   Future<void> _deleteFile(String fileName) async {
     await _localStorageConnector.deleteFile(fileName);
-    await _localStorageConnector.setFileState(fileName, FileState.deleted);
   }
 }

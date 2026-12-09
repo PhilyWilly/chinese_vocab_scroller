@@ -9,7 +9,6 @@ import 'package:chinese_vocab_scroller/vocabs/metadata_connector.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,7 +17,6 @@ const bool debugMode = false; // Set to true to enable debug features
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   ApplicationDocumentsDirectory.ensureInitialized();
-  await Hive.initFlutter();
   await SoundManager().init();
   final prefs = await SharedPreferences.getInstance();
   await MetadataConnector()

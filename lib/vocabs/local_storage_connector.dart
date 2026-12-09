@@ -3,40 +3,12 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:chinese_vocab_scroller/application_documents_directory.dart';
-import 'package:hive/hive.dart';
 import 'package:zstandard/zstandard.dart';
 
 const String defaultStateFileContent = '{}';
-const String hiveFileName = 'local_storage_connector_state';
-
-enum FileState {
-  noEntry("no_entry"),
-  notExpected("not_expected"),
-  pending("pending"),
-  downloading("downloading"),
-  downloaded("downloaded"),
-  failed("failed"),
-  deleted("deleted");
-
-  final String key;
-  const FileState(this.key);
-
-  static FileState fromString(String value) {
-    for (var state in FileState.values) {
-      if (state.key == value) {
-        return state;
-      }
-    }
-    return FileState.noEntry;
-  }
-
-  bool get isDownloaded => this == FileState.downloaded;
-}
 
 class LocalStorageConnector {
   final String vocabPath;
-  late final Box storageBox;
-  String get hiveBoxName => "$vocabPath/$hiveFileName";
 
   LocalStorageConnector(this.vocabPath);
 
@@ -50,25 +22,14 @@ class LocalStorageConnector {
     if (!await directory.exists()) {
       await directory.create(recursive: true);
     }
-    if (!Hive.isBoxOpen(hiveBoxName)) {
-      await Hive.openBox(hiveBoxName);
-      storageBox = Hive.box(hiveBoxName);
-    }
   }
 
-  Future<void> setFileState(String path, FileState state) async {
-    storageBox.put(path, state.key);
-  }
-
-  Future<FileState> getFileState(String path) async {
-    final state = storageBox.get(path);
-    if (state is String) {
-      return FileState.fromString(state);
+  Future<bool> isDownloaded(String path) async {
+    final file = await getFile(path);
+    if (file == null || !await file.exists()) {
+      return false;
     }
-    if (state is FileState) {
-      return state;
-    }
-    return FileState.noEntry;
+    return true;
   }
 
   Future<File?> getFile(String fileName) async {
@@ -86,22 +47,13 @@ class LocalStorageConnector {
     final filePath = _path;
     final file = File('$filePath/$fileName');
     await file.writeAsString(content);
-    await setFileState(file.path, FileState.downloaded);
   }
 
   Future<List<String>> listFiles({bool recursive = false}) async {
     await setup();
     final directory = Directory(_path);
     final files = await directory.list(recursive: recursive).toList();
-    return files
-        .whereType<File>()
-        .map((file) {
-          final String filePath = file.path;
-          final String fileName = filePath.split('/').last;
-          return fileName;
-        })
-        .where((fileName) => !fileName.contains(hiveFileName))
-        .toList();
+    return files.whereType<File>().map((file) => file.path).toList();
   }
 
   Future<void> deleteFile(String fileName) async {
@@ -109,7 +61,6 @@ class LocalStorageConnector {
     if (file == null) return;
     if (!await file.exists()) return;
     await file.delete();
-    setFileState(file.path, FileState.deleted);
   }
 
   Future<void> deleteAllFiles({String? extension}) async {
@@ -120,7 +71,6 @@ class LocalStorageConnector {
       if (file is File) {
         if (extension == null || file.path.endsWith(extension)) {
           await file.delete();
-          setFileState(file.path, FileState.deleted);
         }
       }
     }
