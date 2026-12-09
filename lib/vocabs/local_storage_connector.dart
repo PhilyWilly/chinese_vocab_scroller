@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:chinese_vocab_scroller/application_documents_directory.dart';
+import 'package:vocab_scroller/application_documents_directory.dart';
 import 'package:zstandard/zstandard.dart';
 
 const String defaultStateFileContent = '{}';

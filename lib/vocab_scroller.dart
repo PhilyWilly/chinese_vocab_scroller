@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
-import 'package:chinese_vocab_scroller/vocabs/vocab_connector.dart';
-import 'package:chinese_vocab_scroller/vocab_tile.dart';
-import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
-import 'package:chinese_vocab_scroller/data/connector_manager.dart';
+import 'package:vocab_scroller/sound/sound_manager.dart';
+import 'package:vocab_scroller/vocabs/vocab_connector.dart';
+import 'package:vocab_scroller/vocab_tile.dart';
+import 'package:vocab_scroller/vocabs/sqlite3_connector.dart';
+import 'package:vocab_scroller/data/connector_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 

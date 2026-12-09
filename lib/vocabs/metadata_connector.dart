@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:chinese_vocab_scroller/vocabs/cloudflare_connector.dart';
-import 'package:chinese_vocab_scroller/vocabs/local_storage_connector.dart';
+import 'package:vocab_scroller/vocabs/cloudflare_connector.dart';
+import 'package:vocab_scroller/vocabs/local_storage_connector.dart';
 
 const String coursesFileName = 'courses.json';
 const String filesFileName = 'files.txt';

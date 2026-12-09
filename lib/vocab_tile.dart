@@ -1,10 +1,10 @@
 import 'dart:math';
 
-import 'package:chinese_vocab_scroller/data/settings.dart';
-import 'package:chinese_vocab_scroller/helper/spoiler.dart';
-import 'package:chinese_vocab_scroller/sound/sound_manager.dart';
-import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
-import 'package:chinese_vocab_scroller/data/connector_manager.dart';
+import 'package:vocab_scroller/data/settings.dart';
+import 'package:vocab_scroller/helper/spoiler.dart';
+import 'package:vocab_scroller/sound/sound_manager.dart';
+import 'package:vocab_scroller/vocabs/sqlite3_connector.dart';
+import 'package:vocab_scroller/data/connector_manager.dart';
 import 'package:dotted_line/dotted_line.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';

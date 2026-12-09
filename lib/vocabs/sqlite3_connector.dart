@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:chinese_vocab_scroller/application_documents_directory.dart';
+import 'package:vocab_scroller/application_documents_directory.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 class Sqlite3Connector {

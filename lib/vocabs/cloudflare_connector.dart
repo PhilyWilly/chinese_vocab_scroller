@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:chinese_vocab_scroller/application_documents_directory.dart';
+import 'package:vocab_scroller/application_documents_directory.dart';
 import 'package:http/http.dart' as http;
 
 const bool productionMode = true;

@@ -1,5 +1,5 @@
-import 'package:chinese_vocab_scroller/pages/settings_page.dart';
-import 'package:chinese_vocab_scroller/vocab_scroller.dart';
+import 'package:vocab_scroller/pages/settings_page.dart';
+import 'package:vocab_scroller/vocab_scroller.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 

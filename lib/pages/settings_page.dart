@@ -1,7 +1,7 @@
-import 'package:chinese_vocab_scroller/data/settings.dart';
-import 'package:chinese_vocab_scroller/theme.dart';
-import 'package:chinese_vocab_scroller/data/connector_manager.dart';
-import 'package:chinese_vocab_scroller/vocabs/sqlite3_connector.dart';
+import 'package:vocab_scroller/data/settings.dart';
+import 'package:vocab_scroller/theme.dart';
+import 'package:vocab_scroller/data/connector_manager.dart';
+import 'package:vocab_scroller/vocabs/sqlite3_connector.dart';
 import 'package:forui/forui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

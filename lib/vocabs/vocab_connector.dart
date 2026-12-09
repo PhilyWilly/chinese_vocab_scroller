@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
-import 'package:chinese_vocab_scroller/application_documents_directory.dart';
-import 'package:chinese_vocab_scroller/data/connector_manager.dart';
-import 'package:chinese_vocab_scroller/vocabs/cloudflare_connector.dart';
-import 'package:chinese_vocab_scroller/vocabs/local_storage_connector.dart';
-import 'package:chinese_vocab_scroller/vocabs/metadata_connector.dart';
+import 'package:vocab_scroller/application_documents_directory.dart';
+import 'package:vocab_scroller/data/connector_manager.dart';
+import 'package:vocab_scroller/vocabs/cloudflare_connector.dart';
+import 'package:vocab_scroller/vocabs/local_storage_connector.dart';
+import 'package:vocab_scroller/vocabs/metadata_connector.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
