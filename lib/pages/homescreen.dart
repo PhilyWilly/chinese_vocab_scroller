@@ -11,7 +11,7 @@ class Homescreen extends StatelessWidget {
     return FScaffold(
       header: FHeader(
         title: const Text(
-          'Chinese Vocab Scroller',
+          'Vocab Scroller',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         suffixes: [
