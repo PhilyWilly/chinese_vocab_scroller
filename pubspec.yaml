@@ -40,7 +40,6 @@ dependencies:
   path: ^1.9.1
   forui: ^0.28.0
   sqlite3: ^3.9.2
-  parquet: ^0.2.1
   flutter_soloud: ^5.4.3
   audio_session: ^0.2.4
   flutter_riverpod: ^3.5.0
@@ -51,6 +50,7 @@ dependencies:
   dotted_line: ^3.3.0
   zstandard: ^1.6.0
   archive: ^4.7.1
+  flutter_launcher_icons: ^0.14.4
 
 dev_dependencies:
   flutter_test:
