@@ -29,14 +29,6 @@ class MetadataConnector {
   }
 
   Future<List<String>> getFileList(String path) async {
-    final List<String> fileList = await _getFileList(path);
-    if (fileList.isNotEmpty) {
-      _gotFileList = true;
-    }
-    return fileList;
-  }
-
-  Future<List<String>> _getFileList(String path) async {
     final List<String> localFileList = await _getFileListFromLocal(path);
     if (_gotFileList) {
       return localFileList;
@@ -47,6 +39,9 @@ class MetadataConnector {
     if (cloudFileList.isEmpty) {
       return localFileList;
     }
+
+    _gotFileList = true;
+
     if (localFileList != cloudFileList) {
       await _localStorageConnector.setFile(
         "$path/$filesFileName",
@@ -58,14 +53,6 @@ class MetadataConnector {
   }
 
   Future<Map<String, String>> getCourseList() async {
-    final Map<String, String> courseList = await _getCourseList();
-    if (courseList.isNotEmpty) {
-      _gotCourseList = true;
-    }
-    return courseList;
-  }
-
-  Future<Map<String, String>> _getCourseList() async {
     Map<String, String> localCourseList = await _getCourseListFromLocal();
     if (_gotCourseList) {
       return localCourseList;
@@ -77,6 +64,9 @@ class MetadataConnector {
     if (cloudCourseList.isEmpty) {
       return localCourseList;
     }
+
+    _gotCourseList = true;
+
     if (localCourseList != cloudCourseList) {
       await _localStorageConnector.setFile(
         coursesFileName,
