@@ -44,18 +44,19 @@ class ConnectorManager extends _$ConnectorManager {
     final Map<String, String> courseList = await MetadataConnector()
         .getCourseList();
     final List<VocabConnectorSettings> connectors = [];
+    final Map<String, SyncGoal> syncGoals = {};
     for (final String course in courseList.keys) {
       final VocabConnectorSettings? existingConnector = state
           .vocabConnectorSettingsByPath(course);
       if (existingConnector != null) {
         await existingConnector.connector.setup();
-        setSyncGoal(course, existingConnector.syncGoal);
+        syncGoals[course] = existingConnector.syncGoal;
         connectors.add(existingConnector);
         continue;
       }
       final vocabConnector = VocabConnector(course);
       await vocabConnector.setup();
-      setSyncGoal(course, defaultSyncState);
+      syncGoals[course] = defaultSyncState;
       connectors.add(
         VocabConnectorSettings(
           path: course,
@@ -68,6 +69,9 @@ class ConnectorManager extends _$ConnectorManager {
       );
     }
     state = state.copyWith(vocabConnectorSettings: connectors);
+    for (final path in syncGoals.keys) {
+      setSyncGoal(path, syncGoals[path]!);
+    }
   }
 
   void _verifyCurrentCourse() {
