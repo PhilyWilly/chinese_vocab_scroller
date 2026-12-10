@@ -117,7 +117,14 @@ class _VocabConnectorSettingWidget extends StatelessWidget {
     if (!isDbSynced) {
       return null;
     }
-    return Sqlite3Connector(settings.connector.dbFilePath);
+    final sqliteConnector = Sqlite3Connector(settings.connector.dbFilePath);
+    if (!sqliteConnector.dbFileExists) {
+      print(
+        'Database file does not exist for connector: ${settings.path}, expected at: ${settings.connector.dbFilePath}. Sync state: ${settings.syncState}.',
+      );
+      return null;
+    }
+    return sqliteConnector;
   }
 
   bool get isSyncEnabled =>

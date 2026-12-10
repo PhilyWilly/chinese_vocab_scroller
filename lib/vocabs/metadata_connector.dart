@@ -69,8 +69,8 @@ class MetadataConnector {
       return parseCourseList(localCourseList);
     }
     final String cloudCourseList = await _getCourseListFromCloud();
-    print('Local course list: $localCourseList');
-    print('Cloud course list: $cloudCourseList');
+    print('Local course list: ${localCourseList.isNotEmpty}');
+    print('Cloud course list: ${cloudCourseList.isNotEmpty}');
 
     if (cloudCourseList.isEmpty) {
       return parseCourseList(localCourseList);

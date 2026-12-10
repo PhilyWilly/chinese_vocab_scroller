@@ -356,4 +356,9 @@ class SyncState {
       syncedAudio: json['syncedAudio'] ?? false,
     );
   }
+
+  @override
+  String toString() {
+    return 'SyncState(isSyncing: $isSyncing, syncedDb: $syncedDb, syncedAudio: $syncedAudio)';
+  }
 }

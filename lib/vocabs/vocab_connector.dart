@@ -61,16 +61,25 @@ class VocabConnector {
         await _deleteEveryLocalFile();
         break;
       case SyncGoal.syncDb:
-        await _getDbFile();
+        final result = await _getDbFile();
+        if (!result) {
+          break;
+        }
         setSyncState(getSyncState().copyWith(syncedDb: true));
         setSyncState(getSyncState().copyWith(syncedAudio: false));
         await _deleteAudioRelated();
 
         break;
       case SyncGoal.syncAll:
-        await _getDbFile();
+        final dbResult = await _getDbFile();
+        if (!dbResult) {
+          break;
+        }
         setSyncState(getSyncState().copyWith(syncedDb: true));
-        await _getAudioRelated();
+        final audioResult = await _getAudioRelated();
+        if (!audioResult) {
+          break;
+        }
         setSyncState(getSyncState().copyWith(syncedAudio: true));
         break;
     }
@@ -143,17 +152,21 @@ class VocabConnector {
     }
   }
 
-  Future<void> _getAudioRelated() async {
-    await _getSchemaFile();
+  Future<bool> _getAudioRelated() async {
+    final schemaResult = await _getSchemaFile();
+    if (!schemaResult) {
+      return false;
+    }
     final Map<String, List<String>> schema = await _localStorageConnector
         .getSchema();
-    await _getNotDownloadedAudioFiles(schema);
+    final audioResult = await _getNotDownloadedAudioFiles(schema);
     await _deleteNotInSchemaAudioFiles(schema);
 
     await _deleteEveryZipFile();
+    return audioResult;
   }
 
-  Future<void> _getNotDownloadedAudioFiles(
+  Future<bool> _getNotDownloadedAudioFiles(
     Map<String, List<String>> schema,
   ) async {
     final Set<String> notDownloadedZips = {};
@@ -168,9 +181,13 @@ class VocabConnector {
       }
     }
     for (final zipFile in notDownloadedZips) {
-      await _downloadAndExtractZip(zipFile);
+      final result = await _downloadAndExtractZip(zipFile);
+      if (result == false) {
+        return false;
+      }
     }
     print('Downloaded and extracted zip files: $notDownloadedZips');
+    return true;
   }
 
   Future<void> _deleteNotInSchemaAudioFiles(
@@ -192,33 +209,41 @@ class VocabConnector {
     }
   }
 
-  Future<void> _getSchemaFile() async {
-    await _getFile(schemaFileName);
+  Future<bool> _getSchemaFile() async {
+    final schemaFile = await _getFile(schemaFileName);
+    return schemaFile != null && await schemaFile.exists();
   }
 
-  Future<void> _getDbFile() async {
-    await _getFile(dbFileName);
+  Future<bool> _getDbFile() async {
+    final dbFile = await _getFile(dbFileName);
+    return dbFile != null && await dbFile.exists();
   }
 
-  Future<void> _downloadAndExtractZip(String zipFileName) async {
+  Future<bool> _downloadAndExtractZip(String zipFileName) async {
     final zipFile = await _getFile(zipFileName);
     if (zipFile == null || !await zipFile.exists()) {
       print('Zip file not found after download: $zipFileName');
-      return;
+      return false;
     }
     final bytes = await zipFile.readAsBytes();
     final archive = ZipDecoder().decodeBytes(bytes);
     for (final file in archive) {
       if (file.isFile) {
-        final filename = file.name;
-        final Uint8List data = file.content;
-        final String localPath =
-            '${ApplicationDocumentsDirectory.path.path}/$vocabPath/$filename';
-        final localFile = File(localPath);
-        await localFile.create(recursive: true);
-        await localFile.writeAsBytes(data);
+        try {
+          final filename = file.name;
+          final Uint8List data = file.content;
+          final String localPath =
+              '${ApplicationDocumentsDirectory.path.path}/$vocabPath/$filename';
+          final localFile = File(localPath);
+          await localFile.create(recursive: true);
+          await localFile.writeAsBytes(data);
+        } catch (e) {
+          print('Error extracting file ${file.name} from zip $zipFileName: $e');
+          return false;
+        }
       }
     }
+    return true;
   }
 
   Future<File?> _getFile(String fileName) async {

@@ -121,9 +121,27 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
       return Center(
         child: SizedBox(
           width: 200,
-          child: Text(
-            'Database for course ${currentConnector.vocabPath} is not synced. Please sync in settings.',
-            textAlign: TextAlign.center,
+          child: IntrinsicHeight(
+            child: Column(
+              children: [
+                Text(
+                  'Database for course ${currentConnector.vocabPath} is not synced. Please connect to the internet and try again.',
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 16),
+                FButton.icon(
+                  onPress: () {
+                    ref
+                        .read(connectorManagerProvider.notifier)
+                        .setSyncGoal(
+                          currentConnector.vocabPath,
+                          SyncGoal.syncDb,
+                        );
+                  },
+                  child: const Icon(Icons.sync),
+                ),
+              ],
+            ),
           ),
         ),
       );
