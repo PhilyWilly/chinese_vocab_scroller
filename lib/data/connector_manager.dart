@@ -114,12 +114,12 @@ class ConnectorManager extends _$ConnectorManager {
       print('No connector found for course: $course');
       return;
     }
-    if (connectorSettings?.syncGoal == SyncGoal.syncNothing) {
-      print('Cannot set current course to $course because it is not usable.');
-      return;
-    }
     state = state.copyWith(currentCourse: course);
     _saveState();
+    if (connectorSettings?.syncGoal == SyncGoal.syncNothing) {
+      print('Cannot set current course to $course because it is not usable.');
+      setSyncGoal(course, SyncGoal.syncDb);
+    }
   }
 
   void setSyncGoal(String course, SyncGoal syncGoal) {
@@ -131,7 +131,7 @@ class ConnectorManager extends _$ConnectorManager {
     }).toList();
     state = state.copyWith(vocabConnectorSettings: connectors);
     if (state.currentCourse == course && syncGoal == SyncGoal.syncNothing) {
-      state = state.copyWith(currentCourse: null);
+      state = state.copyWith(currentCourse: '');
     }
     _saveState();
     final connector = state.vocabConnectorSettingsByPath(course)?.connector;

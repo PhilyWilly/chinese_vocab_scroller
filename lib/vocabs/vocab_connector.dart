@@ -242,11 +242,7 @@ class VocabConnector {
   }
 
   Future<void> _deleteEveryLocalFile() async {
-    final localFiles = await _localStorageConnector.listFiles();
-    for (final fileName in localFiles) {
-      await _deleteFile(fileName);
-      print('Deleted $fileName from local storage.');
-    }
+    await _localStorageConnector.deleteAllFiles();
   }
 
   Future<void> _deleteAudioRelated() async {

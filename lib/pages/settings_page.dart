@@ -36,6 +36,7 @@ class SettingsPage extends StatelessWidget {
             spacing: 8.0,
             children: [
               AppearanceSettings(),
+              SizedBox(height: 16.0),
               Text(
                 'Vocab Connectors',
                 style: TextStyle(
@@ -59,6 +60,7 @@ class ConnectorSettings extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final connectors = ref.watch(connectorManagerProvider);
+    print('Current course: ${connectors.currentCourse}');
     final connectorSettings = connectors.vocabConnectorSettings;
     if (connectorSettings.isEmpty) {
       return const Center(child: Text('No vocab connectors available.'));
@@ -196,25 +198,25 @@ class _VocabConnectorSettingWidget extends StatelessWidget {
 
             SizedBox(height: 12.0),
             FTabs(
-              control: .managed(
-                initial: switch (settings.syncGoal) {
+              control: .lifted(
+                index: switch (settings.syncGoal) {
                   SyncGoal.syncNothing => 0,
                   SyncGoal.syncDb => 1,
                   SyncGoal.syncAll => 2,
                 },
+                onChange: (int index) {
+                  print(
+                    'Selected tab index: $index for connector: ${settings.path}',
+                  );
+                  final syncGoal = switch (index) {
+                    0 => SyncGoal.syncNothing,
+                    1 => SyncGoal.syncDb,
+                    2 => SyncGoal.syncAll,
+                    _ => SyncGoal.syncNothing,
+                  };
+                  onSyncGoalChange(syncGoal);
+                },
               ),
-              onPress: (int index) {
-                print(
-                  'Selected tab index: $index for connector: ${settings.path}',
-                );
-                final syncGoal = switch (index) {
-                  0 => SyncGoal.syncNothing,
-                  1 => SyncGoal.syncDb,
-                  2 => SyncGoal.syncAll,
-                  _ => SyncGoal.syncNothing,
-                };
-                onSyncGoalChange(syncGoal);
-              },
               children: [
                 FTabEntry(label: Text('No Sync'), child: SizedBox.shrink()),
                 FTabEntry(label: Text('DB Sync'), child: SizedBox.shrink()),
