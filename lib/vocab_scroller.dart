@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:forui/forui.dart';
 import 'package:vocab_scroller/sound/sound_manager.dart';
+import 'package:vocab_scroller/vocabs/course_config.dart';
+import 'package:vocab_scroller/vocabs/metadata_connector.dart';
 import 'package:vocab_scroller/vocabs/vocab_connector.dart';
 import 'package:vocab_scroller/vocab_tile.dart';
 import 'package:vocab_scroller/vocabs/sqlite3_connector.dart';
@@ -94,15 +97,7 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
 
     final currentConnector = provider.currentVocabConnector;
     if (currentConnector == null) {
-      return const Center(
-        child: SizedBox(
-          width: 200,
-          child: Text(
-            'No course selected. Please select a course in settings.',
-            textAlign: TextAlign.center,
-          ),
-        ),
-      );
+      return _SelectCourse();
     }
 
     final currenctConnectorSettings = provider.vocabConnectorSettingsByPath(
@@ -110,6 +105,19 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
     );
 
     if (currenctConnectorSettings?.syncState.syncedDb != true) {
+      if (currenctConnectorSettings?.syncState.isSyncing == true) {
+        return const Center(
+          child: IntrinsicHeight(
+            child: Column(
+              children: [
+                Text('Syncing database... Please wait.'),
+                SizedBox(height: 16),
+                FCircularProgress(),
+              ],
+            ),
+          ),
+        );
+      }
       return Center(
         child: SizedBox(
           width: 200,
@@ -159,6 +167,119 @@ class _VocabScrollerState extends ConsumerState<VocabScroller> {
       itemBuilder: (context, index) {
         return VocabTile(id: _items[index]);
       },
+    );
+  }
+}
+
+class _SelectCourse extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final connectors = ref.watch(connectorManagerProvider);
+    return FutureBuilder(
+      future: MetadataConnector().getCourseList(),
+      builder: (context, asyncSnapshot) {
+        final List<CourseConfig> courses = asyncSnapshot.data ?? [];
+        return Column(
+          children: [
+            SizedBox(height: 32.0),
+            Text(
+              'Select a course to start:',
+              style: const TextStyle(
+                fontSize: 28.0,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 64.0),
+            SingleChildScrollView(
+              child: Wrap(
+                spacing: 16.0,
+                runSpacing: 16.0,
+                children: connectors.vocabConnectorSettings.map((settings) {
+                  late final CourseConfig? courseConfig;
+                  try {
+                    courseConfig = courses.firstWhere(
+                      (course) => course.name == settings.courseName,
+                    );
+                  } catch (e) {
+                    print(
+                      'Course config not found for ${settings.courseName}: $e',
+                    );
+                    courseConfig = null;
+                  }
+                  return _CourseWidget(
+                    settings: settings,
+                    courseConfig: courseConfig,
+                    onTap: () {
+                      ref
+                          .read(connectorManagerProvider.notifier)
+                          .setCurrentCourse(settings.path);
+                    },
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CourseWidget extends StatelessWidget {
+  const new({
+    required this.settings,
+    required this.courseConfig,
+    required this.onTap,
+  });
+
+  final VocabConnectorSettings settings;
+  final CourseConfig? courseConfig;
+  final VoidCallback onTap;
+  final double size = 160.0;
+
+  @override
+  Widget build(BuildContext context) {
+    print(
+      'Language icon for ${settings.courseName}: ${courseConfig?.languageIcon}',
+    );
+    return GestureDetector(
+      onTap: () {
+        onTap();
+      },
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: FCard(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  settings.courseName,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (courseConfig != null)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Text(courseConfig!.languageIcon),
+                      Icon(Icons.arrow_forward, size: 16),
+                      Text(courseConfig!.translatedLanguageIcon),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

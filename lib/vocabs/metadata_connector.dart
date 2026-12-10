@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:vocab_scroller/vocabs/cloudflare_connector.dart';
@@ -18,7 +19,6 @@ class MetadataConnector {
 
   bool _gotFileList = false;
   bool _gotCourseList = false;
-  final List<CourseConfig> _courseList = [];
 
   final CloudflareConnector _cloudflareConnector = CloudflareConnector();
   final LocalStorageConnector _localStorageConnector = LocalStorageConnector(
@@ -129,7 +129,9 @@ class MetadataConnector {
     if (localMetadataFile == null || !localMetadataFile.existsSync()) {
       return '';
     }
-    final String localMetadataContent = await localMetadataFile.readAsString();
+    final String localMetadataContent = await localMetadataFile.readAsString(
+      encoding: utf8,
+    );
     return localMetadataContent;
   }
 }

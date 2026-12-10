@@ -1,8 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:vocab_scroller/application_documents_directory.dart';
 import 'package:http/http.dart' as http;
-import 'package:vocab_scroller/vocabs/course_config.dart';
 
 const bool productionMode = true;
 const List<String> nonProductionKeywords = [
@@ -20,7 +20,9 @@ class CloudflareConnector {
     try {
       final response = await http.get(Uri.parse(url));
       if (response.statusCode == 200) {
-        return response.body;
+        final bytes = response.bodyBytes;
+        final content = utf8.decode(bytes);
+        return content;
       } else {
         throw Exception('Failed to load data from $url');
       }
@@ -51,10 +53,5 @@ class CloudflareConnector {
       print('Error downloading file from $url: $e');
       rethrow;
     }
-  }
-
-  Future<List<CourseConfig>> getCourseList() async {
-    final manifest = await getBody('courses.yaml');
-    return parseCourseList(manifest);
   }
 }

@@ -58,10 +58,10 @@ This project was created with the assistance of AI tools, including Claude. The 
 
 ## TODO
 - [x] Add Metadata to each curse like download size, difficulty name, emoji, etc.
+- [x] Initial screen should guide user to select course.
 - [ ] Don't auto read when missed scroll.
 - [ ] Make missed scrolls harder.
 - [ ] Make an indicator how much percent the download finished already.
-- [ ] Initial screen should guide user to select course.
 - [ ] Try to play audio again after fail.
 - [ ] When overlay open of translation single word and user presses anywhere else, the overlay should close.
 
