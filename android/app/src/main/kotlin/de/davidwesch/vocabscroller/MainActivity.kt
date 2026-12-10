@@ -1,4 +1,4 @@
-package de.davidwesch.vocabscroller-scroller
+package de.davidwesch.vocabscroller
 
 import io.flutter.embedding.android.FlutterActivity
 

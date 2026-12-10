@@ -44,6 +44,9 @@ class CourseConfig {
 List<CourseConfig> parseCourseList(String content) {
   final doc = loadYaml(content);
   final List<CourseConfig> courseList = [];
+  if (doc == null) {
+    return courseList;
+  }
   for (final course in doc.entries) {
     final path = course.key.toString();
     final courseConfig = CourseConfig.fromJson(
